@@ -3,109 +3,109 @@
     "network": "mainnet",
     "chainId": 314,
     "daos": [],
-    "blockNumber": "6655792",
-    "capturedAt": "2026-12-22T22:56:58.675Z",
+    "blockNumber": "6655822",
+    "capturedAt": "2026-12-22T23:12:00.561Z",
     "dataSetsCreated": 2197,
     "liveDataSets": 1262,
-    "totalLeaves": "16165524765973",
-    "totalBytes": "517296792511136",
+    "totalLeaves": "16188720948730",
+    "totalBytes": "518039070359360",
     "activeProviders": 60,
     "providers": [
       {
         "provider": "0xA3A280bdb5c82Ecc9eD9ed44CF7656Da04E28078",
-        "bytes": "369606940118272",
+        "bytes": "370179868266496",
         "dataSets": 1,
-        "share": 0.71449
+        "share": 0.71457
       },
       {
         "provider": "0x3DE6c9F2a3b1009f18431F6124009A6d12ff3537",
         "bytes": "18751171328512",
         "dataSets": 1,
-        "share": 0.03624
+        "share": 0.03619
       },
       {
         "provider": "0xD3C7Dc643a8720B18a7aDCCc2f66AdD8434eB108",
         "bytes": "17866613679488",
         "dataSets": 1,
-        "share": 0.03453
+        "share": 0.03448
       },
       {
         "provider": "0x010ecc2436E0c5eA4741CD25A27A5476fE7A252c",
-        "bytes": "17522282551872",
+        "bytes": "17553828776256",
         "dataSets": 220,
-        "share": 0.03387
+        "share": 0.03388
       },
       {
         "provider": "0x7B7Fd1531767736acB4FBB5B20a5ABA8C675028A",
         "bytes": "14595614594944",
         "dataSets": 1,
-        "share": 0.02821
+        "share": 0.02817
       },
       {
         "provider": "0x32c90c26bCA6eD3945De9b29BA4e19D38314D618",
         "bytes": "12647258207200",
         "dataSets": 222,
-        "share": 0.02444
+        "share": 0.02441
       },
       {
         "provider": "0xe597DF49cf802765488f9004a764d5fDAAD5Dd10",
         "bytes": "10833900927168",
         "dataSets": 41,
-        "share": 0.02094
+        "share": 0.02091
       },
       {
         "provider": "0xC38658920C2f47B5A6D311640210e14C8D2b8c88",
         "bytes": "10707702870880",
         "dataSets": 37,
-        "share": 0.02069
+        "share": 0.02066
       },
       {
         "provider": "0x89B5899619d93A180d38011B8aeC849DEEa3F573",
         "bytes": "9266228827616",
         "dataSets": 71,
-        "share": 0.01791
+        "share": 0.01788
       },
       {
         "provider": "0xe08f33C193225a4D21A3bb06F9deDfCfaf0F5Cf3",
         "bytes": "5600466052704",
         "dataSets": 19,
-        "share": 0.01082
+        "share": 0.01081
       },
       {
         "provider": "0x3a12E4c2D86668Ab63f702C251CFA3da686fc6C3",
         "bytes": "5411009898272",
         "dataSets": 11,
-        "share": 0.01046
+        "share": 0.01044
       },
       {
         "provider": "0x261cd6dA385d072C7C38CDe8aCfb67C58F0Bccb5",
-        "bytes": "4887734171360",
+        "bytes": "4919280395744",
         "dataSets": 5,
-        "share": 0.00944
+        "share": 0.00949
       },
       {
         "provider": "0xd2d13Ac4CC6D968D404623768c259Cae7FA45b07",
         "bytes": "3096495253248",
         "dataSets": 45,
-        "share": 0.00598
+        "share": 0.00597
       },
       {
         "provider": "0xd1d0224441837ad88973e782916e3e367D1d5d0F",
-        "bytes": "2996389838400",
+        "bytes": "3078629247680",
         "dataSets": 9,
-        "share": 0.00579
+        "share": 0.00594
       },
       {
         "provider": "0x3B8539F8C291293c40094D2E2e1aeA249e81cA86",
-        "bytes": "2131973313728",
+        "bytes": "2149665714656",
         "dataSets": 16,
-        "share": 0.00412
+        "share": 0.00414
       },
       {
         "provider": "0x31A94cA80Ae39F8F044c5a9d5765458ce1b0ebDa",
-        "bytes": "2069114286496",
+        "bytes": "2073388440288",
         "dataSets": 22,
-        "share": 0.00399
+        "share": 0.004
       },
       {
         "provider": "0xceaf3D01f4910C1e1edCD6E513AcF1d1102487bC",
@@ -117,17 +117,17 @@
         "provider": "0x5e10Ac0ef42fB4e0d1A6cdFe5BA50dfFd317dC83",
         "bytes": "1557959366528",
         "dataSets": 11,
-        "share": 0.00301
+        "share": 0.003
       },
       {
         "provider": "0x55bC49Caca448Bb810710eDBF5Cec721FF8ebaD2",
         "bytes": "1334636809600",
         "dataSets": 2,
-        "share": 0.00258
+        "share": 0.00257
       },
       {
         "provider": "0x5C6536Dd888d9eD78B92f37e2f815Be19e1f5D2B",
-        "bytes": "869523080128",
+        "bytes": "871574367360",
         "dataSets": 16,
         "share": 0.00168
       },
@@ -141,7 +141,7 @@
         "provider": "0x86d026029052c6582d277d9b28700Edc9670B150",
         "bytes": "403897484576",
         "dataSets": 24,
-        "share": 0.00078
+        "share": 0.00077
       },
       {
         "provider": "0xD3781B8b611bb3CEa9D1357eEaD36721448375BB",
@@ -153,7 +153,7 @@
         "provider": "0xaFD1f948E8aeF14c0b39058aA2fCFf4EcB7C585d",
         "bytes": "300411232384",
         "dataSets": 34,
-        "share": 0.00058
+        "share": 0.00057
       },
       {
         "provider": "0xe686D370D8E53f72E543DafE978Da41e7E0505cc",
@@ -366,168 +366,168 @@
         "bytes": "23946449404992",
         "dataSets": 6,
         "providers": 4,
-        "share": 0.25287
+        "share": 0.25242
       },
       {
         "uploader": "0x91530F94aC667f4a1CB7fd6190D8904372db07FE",
         "bytes": "10677464597536",
         "dataSets": 9,
         "providers": 3,
-        "share": 0.11275
+        "share": 0.11255
       },
       {
         "uploader": "0x6d46D391efeCe6b19e1F06a89F2C36AbC2a4d51E",
-        "bytes": "10145048611520",
+        "bytes": "10208141060288",
         "dataSets": 6,
         "providers": 4,
-        "share": 0.10713
+        "share": 0.1076
       },
       {
         "uploader": "0x9b68333791834e67dB8Dd7F95D0Ba0D728AE820a",
         "bytes": "5821841603392",
         "dataSets": 4,
         "providers": 3,
-        "share": 0.06147
+        "share": 0.06136
       },
       {
         "uploader": "0x732F3cc4b4281923f26C88CA4d3e26fe518F1cc2",
-        "bytes": "4066869349312",
+        "bytes": "4149108758592",
         "dataSets": 4,
         "providers": 4,
-        "share": 0.04294
+        "share": 0.04373
       },
       {
         "uploader": "0xf60C59aCdc9925D06E38aA2eB35afB07844A3843",
         "bytes": "3718030333760",
         "dataSets": 3,
         "providers": 3,
-        "share": 0.03926
+        "share": 0.03919
+      },
+      {
+        "uploader": "0x8f160dDdb98A7DFD08ffFcBEe2009AAd8b96998b",
+        "bytes": "3121536636544",
+        "dataSets": 4,
+        "providers": 4,
+        "share": 0.0329
       },
       {
         "uploader": "0x5D59abc30eFF32ACdA6A342455df6531058Aa9d0",
         "bytes": "3120585014592",
         "dataSets": 3,
         "providers": 3,
-        "share": 0.03295
-      },
-      {
-        "uploader": "0x8f160dDdb98A7DFD08ffFcBEe2009AAd8b96998b",
-        "bytes": "3103844235616",
-        "dataSets": 4,
-        "providers": 4,
-        "share": 0.03277
+        "share": 0.03289
       },
       {
         "uploader": "0xd7f16091fbE0C069fD21ACF6c67544930031d558",
         "bytes": "2977206663008",
         "dataSets": 8,
         "providers": 4,
-        "share": 0.03143
+        "share": 0.03138
       },
       {
         "uploader": "0x1f91DDE7f314B93156F5E377dce1A3f440f1A8F3",
         "bytes": "2934878238560",
         "dataSets": 4,
         "providers": 4,
-        "share": 0.03099
+        "share": 0.03093
       },
       {
         "uploader": "0x02f34B8Dc05463F699CeB80D05d48EFd760449D1",
         "bytes": "2626820987520",
         "dataSets": 4,
         "providers": 4,
-        "share": 0.02773
+        "share": 0.02768
       },
       {
         "uploader": "0xab5e44e17a24a0e5ef6B2bF435A3f32d858d4e2a",
-        "bytes": "2299644454304",
+        "bytes": "2301695741536",
         "dataSets": 5,
         "providers": 5,
-        "share": 0.02428
+        "share": 0.02426
       },
       {
         "uploader": "0xdF40bCa801bD98D505C1260b2E5537Ff4a849f89",
         "bytes": "1917151669056",
         "dataSets": 4,
         "providers": 4,
-        "share": 0.02024
+        "share": 0.0202
       },
       {
         "uploader": "0xdc3d4d3042896614Db9D70dce935d0e7B748c715",
         "bytes": "1831159301024",
         "dataSets": 5,
         "providers": 5,
-        "share": 0.01933
+        "share": 0.0193
       },
       {
         "uploader": "0x1c103692Fa4A9731dd16a406D380818dAF2f1b44",
-        "bytes": "1686682942144",
+        "bytes": "1690957095936",
         "dataSets": 4,
         "providers": 4,
-        "share": 0.01781
+        "share": 0.01782
       },
       {
         "uploader": "0xA0bCb21399e34A158828A067644A000a48E33Da6",
         "bytes": "1655640190624",
         "dataSets": 4,
         "providers": 4,
-        "share": 0.01748
+        "share": 0.01745
       },
       {
         "uploader": "0x330d5DA0fE6a80fc17F346D87369a09BAf3d9813",
         "bytes": "1640324544288",
         "dataSets": 3,
         "providers": 2,
-        "share": 0.01732
+        "share": 0.01729
       },
       {
         "uploader": "0x6c27CC4A2D03cdCF2e1BB47348393d08703956eb",
         "bytes": "1555290390656",
         "dataSets": 1,
         "providers": 1,
-        "share": 0.01642
+        "share": 0.01639
       },
       {
         "uploader": "0x705010Ef26FdB759a8642014038c419E4322bdac",
         "bytes": "1401807255648",
         "dataSets": 3,
         "providers": 3,
-        "share": 0.0148
+        "share": 0.01477
       },
       {
         "uploader": "0x3E4E5f067cfdA2F16Aade21912B8324c3D9624F8",
         "bytes": "1290384607808",
         "dataSets": 60,
         "providers": 16,
-        "share": 0.01362
+        "share": 0.0136
       },
       {
         "uploader": "0x359e00DD6526F1e50bd6317148Db751E50bE74EF",
         "bytes": "1061281044448",
         "dataSets": 3,
         "providers": 3,
-        "share": 0.0112
+        "share": 0.01118
       },
       {
         "uploader": "0x3fA4A287260a182774f40152807D3A1270d025cF",
         "bytes": "1032096297504",
         "dataSets": 3,
         "providers": 3,
-        "share": 0.01089
+        "share": 0.01087
       },
       {
         "uploader": "0xE3cE1ADd21f8BC1630f372ca6bb0Cfb1DaA7F020",
         "bytes": "906049651296",
         "dataSets": 2,
         "providers": 2,
-        "share": 0.00956
+        "share": 0.00955
       },
       {
         "uploader": "0x305025D07c1DEe47F25a4990179eFf2becddCA0B",
         "bytes": "634884324320",
         "dataSets": 300,
         "providers": 31,
-        "share": 0.0067
+        "share": 0.00669
       },
       {
         "uploader": "0x92Eb51a9552DdF4a45f68fB75B31B9e6E408853C",
@@ -541,28 +541,28 @@
         "bytes": "329721958400",
         "dataSets": 1,
         "providers": 1,
-        "share": 0.00348
+        "share": 0.00347
       },
       {
         "uploader": "0x70626ad6fC6299d782597A76cd2004E0D7AC8896",
         "bytes": "317346255136",
         "dataSets": 15,
         "providers": 2,
-        "share": 0.00335
+        "share": 0.00334
       },
       {
         "uploader": "0xB6Ecea9a8b041b91CFA718ed5047C752f5ff39b9",
         "bytes": "266350807488",
         "dataSets": 3,
         "providers": 3,
-        "share": 0.00281
+        "share": 0.0028
       },
       {
         "uploader": "0xa5F90bc2AA73a2E0Bad4D7092a932644d5dD5d71",
         "bytes": "208451792192",
         "dataSets": 202,
         "providers": 12,
-        "share": 0.0022
+        "share": 0.00219
       },
       {
         "uploader": "0x41dA26d8eDD386ab8f1D08914F2dF72ed547bD92",
@@ -597,7 +597,7 @@
         "bytes": "62582506272",
         "dataSets": 4,
         "providers": 4,
-        "share": 0.00066
+        "share": 0.00065
       },
       {
         "uploader": "0x45fc7D4031940B56680127008abC7FF09D4C0ffF",
@@ -646,7 +646,7 @@
         "bytes": "27495692032",
         "dataSets": 2,
         "providers": 2,
-        "share": 0.00029
+        "share": 0.00028
       },
       {
         "uploader": "0x4F50270454Be59148fa561828d8719De7677829A",
@@ -681,7 +681,7 @@
         "bytes": "18945958400",
         "dataSets": 2,
         "providers": 2,
-        "share": 0.0002
+        "share": 0.00019
       },
       {
         "uploader": "0xbc2A4A54Ab94546c5C233B99bca213Ff4472d4Dc",
@@ -1678,8 +1678,8 @@
         "share": 0
       }
     ],
-    "attributedBytes": "94696939174944",
-    "unattributedBytes": "422599853336192",
+    "attributedBytes": "94866288874944",
+    "unattributedBytes": "423172781484416",
     "unattributedDataSets": 13,
     "usdfc": {
       "address": "0x80B98d3aa09ffff255c3ba4A241111Ff1262F045",
@@ -1695,32 +1695,39 @@
     "chainId": 314159,
     "daos": [
       {
+        "gate": "0x52d139ad7eeb842e4c9ce7ee0a6143ffde89b73d",
+        "bytes": "20864",
+        "dataSets": 1,
+        "uploaders": 1,
+        "providers": 1
+      },
+      {
         "gate": "0x521f9c7505005cfa19a8e5786a9c3c9c9f5e6f42",
-        "bytes": "10432",
+        "bytes": "20864",
         "dataSets": 1,
         "uploaders": 1,
         "providers": 1
       }
     ],
-    "blockNumber": "4355126",
-    "capturedAt": "2026-12-22T22:59:18.009Z",
-    "dataSetsCreated": 64560,
-    "liveDataSets": 12258,
-    "totalLeaves": "3925976653795",
-    "totalBytes": "125631252921440",
+    "blockNumber": "4355156",
+    "capturedAt": "2026-12-22T23:14:36.752Z",
+    "dataSetsCreated": 64563,
+    "liveDataSets": 12261,
+    "totalLeaves": "3926462185372",
+    "totalBytes": "125646789931904",
     "activeProviders": 68,
     "providers": [
       {
         "provider": "0x3a247772da9aD62c1Dd5d0dAC755C23bbDAb7144",
         "bytes": "85931648443648",
         "dataSets": 3,
-        "share": 0.68399
+        "share": 0.68391
       },
       {
         "provider": "0xa3971A7234a3379A1813d9867B531e7EeB20ae07",
-        "bytes": "9882205229568",
+        "bytes": "9882215798912",
         "dataSets": 1188,
-        "share": 0.07866
+        "share": 0.07865
       },
       {
         "provider": "0xCb9e86945cA31E6C3120725BF0385CBAD684040c",
@@ -1772,9 +1779,9 @@
       },
       {
         "provider": "0xff9FE691b4B01D0d130D2Aa2CDd83df013d9Eb1F",
-        "bytes": "661794110560",
-        "dataSets": 256,
-        "share": 0.00526
+        "bytes": "669552030944",
+        "dataSets": 258,
+        "share": 0.00532
       },
       {
         "provider": "0x6226517d5689cAd191eD39f5036e7fc8ca2b6519",
@@ -1838,7 +1845,7 @@
       },
       {
         "provider": "0x6c8E9cE0a324EC85de5BA9147909B289D56Bd796",
-        "bytes": "189737497696",
+        "bytes": "189748067040",
         "dataSets": 86,
         "share": 0.00151
       },
@@ -1856,9 +1863,9 @@
       },
       {
         "provider": "0x25f71FdA58aA5720574Ce9e6Fe17A9f41aecE177",
-        "bytes": "91733767936",
-        "dataSets": 189,
-        "share": 0.00073
+        "bytes": "99491719328",
+        "dataSets": 190,
+        "share": 0.00079
       },
       {
         "provider": "0xbd0FfC89500920349140b8e6016416cc7eD96C52",
@@ -2179,84 +2186,84 @@
         "bytes": "10302869164160",
         "dataSets": 8,
         "providers": 6,
-        "share": 0.30086
+        "share": 0.30072
       },
       {
         "uploader": "0x12e83C954051B7c91F70d001F80dc9Ff91737b83",
         "bytes": "6752087613600",
         "dataSets": 26,
         "providers": 5,
-        "share": 0.19717
+        "share": 0.19708
       },
       {
         "uploader": "0xA9754849171d642a908fc4EcFd708D9FD70fa602",
         "bytes": "4089673805280",
         "dataSets": 72,
         "providers": 2,
-        "share": 0.11942
+        "share": 0.11937
       },
       {
         "uploader": "0x905a42DFF9713f9C141df75aFca203ab231ED953",
         "bytes": "1679698324000",
         "dataSets": 18,
         "providers": 8,
-        "share": 0.04905
+        "share": 0.04902
       },
       {
         "uploader": "0x44f08D1beFe61255b3C3A349C392C560FA333759",
-        "bytes": "1306869866400",
+        "bytes": "1306878925024",
         "dataSets": 1106,
         "providers": 22,
-        "share": 0.03816
+        "share": 0.03814
       },
       {
         "uploader": "0x02EdeB4Fb8E6fa800F318cCCeA78d848BEE5a3A5",
         "bytes": "1248487880928",
         "dataSets": 11,
         "providers": 6,
-        "share": 0.03645
+        "share": 0.03644
       },
       {
         "uploader": "0xa5F90bc2AA73a2E0Bad4D7092a932644d5dD5d71",
         "bytes": "1239138201984",
         "dataSets": 399,
         "providers": 17,
-        "share": 0.03618
+        "share": 0.03616
       },
       {
         "uploader": "0x0502238026D77cbd928A0974f15721B8ACB90E09",
         "bytes": "1155599834240",
         "dataSets": 110,
         "providers": 17,
-        "share": 0.03374
+        "share": 0.03373
       },
       {
         "uploader": "0x4FC1f5bBF39A46842E5704d7b925233863a1f004",
         "bytes": "895813663968",
         "dataSets": 202,
         "providers": 18,
-        "share": 0.02615
+        "share": 0.02614
       },
       {
         "uploader": "0xCf68f22Ed7EDE5D6865cEf0071891992B8716dc3",
-        "bytes": "703443050112",
+        "bytes": "718949831680",
         "dataSets": 25,
         "providers": 3,
-        "share": 0.02054
+        "share": 0.02098
       },
       {
         "uploader": "0xa108Be4331296Ec8b8C47c2Cd2FbfDDF06E27523",
         "bytes": "621001315904",
         "dataSets": 1848,
         "providers": 15,
-        "share": 0.01813
+        "share": 0.01812
       },
       {
         "uploader": "0x305025D07c1DEe47F25a4990179eFf2becddCA0B",
-        "bytes": "470579591072",
-        "dataSets": 794,
+        "bytes": "470600730048",
+        "dataSets": 796,
         "providers": 16,
-        "share": 0.01374
+        "share": 0.01373
       },
       {
         "uploader": "0x5134C19C59613A5243d39084Aa539998EEcD2396",
@@ -2277,14 +2284,14 @@
         "bytes": "365442029952",
         "dataSets": 160,
         "providers": 19,
-        "share": 0.01067
+        "share": 0.01066
       },
       {
         "uploader": "0x7E5F4552091A69125d5DfCb7b8C2659029395Bdf",
         "bytes": "337715082016",
         "dataSets": 18,
         "providers": 11,
-        "share": 0.00986
+        "share": 0.00985
       },
       {
         "uploader": "0x08482eF7aaF06a51C5cE49f4F321935Fe86a2C97",
@@ -2302,8 +2309,8 @@
       },
       {
         "uploader": "0x5C32469325d4093aB142DDdC1305F91d76e45141",
-        "bytes": "172868749984",
-        "dataSets": 13,
+        "bytes": "172868781280",
+        "dataSets": 14,
         "providers": 11,
         "share": 0.00504
       },
@@ -2354,7 +2361,7 @@
         "bytes": "51717969120",
         "dataSets": 6,
         "providers": 2,
-        "share": 0.00151
+        "share": 0.0015
       },
       {
         "uploader": "0x6ddCc25cCaf06Be3595D5163f2aE4475191249F8",
@@ -2725,7 +2732,7 @@
         "bytes": "3425123424",
         "dataSets": 1,
         "providers": 1,
-        "share": 0.0001
+        "share": 0.00009
       },
       {
         "uploader": "0xA4eA7FA1da2061aB3C7757722935e52B5E57EE58",
@@ -8692,7 +8699,7 @@
         "share": 0
       }
     ],
-    "attributedBytes": "34244360800832",
+    "attributedBytes": "34259897811296",
     "unattributedBytes": "91386892120608",
     "unattributedDataSets": 117,
     "usdfc": {
@@ -8701,7 +8708,7 @@
       "symbol": "USDFC",
       "decimals": 18,
       "supply": "425883380245727514007239",
-      "escrowed": "43473065526018137227035"
+      "escrowed": "43476547564340523160020"
     }
   }
 }

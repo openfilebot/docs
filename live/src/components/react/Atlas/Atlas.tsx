@@ -92,6 +92,11 @@ export default function Atlas({ deployments, collectionQuotes, arkivGates }: Pro
   }, [])
 
   const deployment = deployments[network] ?? deployments.mainnet
+  const havenDaos = deployment.daos ?? []
+  const havenBytes = havenDaos.reduce((sum, d) => sum + Number(d.bytes), 0)
+  const havenSets = havenDaos.reduce((sum, d) => sum + d.dataSets, 0)
+  const havenGateCount = new Set(havenDaos.map((d) => d.gate.toLowerCase())).size
+  const arkivEntityCount = (arkivGates ?? []).reduce((sum, g) => sum + g.entities, 0)
   const uploaders = deployment.uploaders
   const storage = { ...deployment.storage, chainLabel: deployment.chainLabel }
 
@@ -529,23 +534,22 @@ export default function Atlas({ deployments, collectionQuotes, arkivGates }: Pro
 
         <div className="atlas-telemetry-storage">
           <span className="label label-seal">
-            Under proof · {network === 'devnet' ? 'Calibration' : 'Mainnet'}
+            Haven under proof · {network === 'devnet' ? 'Calibration' : 'Mainnet'}
           </span>
-          <span className="atlas-telemetry-figure">{bytesInline(Number(storage.totalBytes))}</span>
+          {/* Protocol reality, calculated here from the gate-tagged sets:
+              only data sets stamped source=haven (+ gate=<contract>) on
+              Filecoin Onchain Cloud count toward Haven's own storage. */}
+          <span className="atlas-telemetry-figure">{bytesInline(havenBytes)}</span>
           <span className="atlas-telemetry-note">
-            {integer(storage.liveDataSets)} data sets · {storage.providerCount} providers ·{' '}
-            {formatUnits(storage.usdfcEscrowed, storage.usdfcDecimals)} {storage.usdfcSymbol} escrowed ·{' '}
-            {storage.chainLabel} block {integer(Number(storage.blockNumber))}
+            {integer(havenSets)} data sets tagged source=haven across {integer(havenGateCount)}{' '}
+            gate contracts · {integer(arkivEntityCount)} entities posted on Arkiv
           </span>
-          {/* The map can only place bytes it can attribute to an address. Stating
-              the gap next to the headline figure keeps the two honest about each
-              other — the difference is not missing, it is unattributable. */}
           <span className="atlas-telemetry-note">
-            {bytesInline(Number(storage.attributedBytes))} carries a payer on record across{' '}
-            {integer(storage.uploaderCount)} uploaders ·{' '}
-            {bytesInline(Number(storage.unattributedBytes))} on{' '}
-            {integer(storage.unattributedDataSets)} sets registered straight against the verifier, with
-            no address to charge
+            Network context, not Haven's: {bytesInline(Number(storage.totalBytes))} on all
+            Filecoin Warm Storage · {integer(storage.liveDataSets)} sets ·{' '}
+            {storage.providerCount} providers ·{' '}
+            {formatUnits(storage.usdfcEscrowed, storage.usdfcDecimals)} {storage.usdfcSymbol}{' '}
+            escrowed · {storage.chainLabel} block {integer(Number(storage.blockNumber))}
           </span>
         </div>
 

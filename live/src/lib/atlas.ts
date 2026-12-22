@@ -411,6 +411,24 @@ export function buildLiveGateBodies(
   axis: Axis,
 ): Body[] {
   const storageByGate = new Map((daos ?? []).map((d) => [d.gate.toLowerCase(), d]))
+  // Union: a gate with Haven-tagged Filecoin sets but no Arkiv entities yet
+  // is still part of the protocol's storage reality, so it gets a body too.
+  const known = new Set(liveGates.map((g) => g.gate.toLowerCase()))
+  const filecoinOnly: LiveGate[] = (daos ?? [])
+    .filter((d) => !known.has(d.gate.toLowerCase()))
+    .map((d) => {
+      const sample = GATES.find((g) => g.address.toLowerCase() === d.gate.toLowerCase())
+      return {
+        gate: d.gate.toLowerCase(),
+        chain: 0,
+        entities: 0,
+        groups: {},
+        threshold: sample?.threshold ?? null,
+        name: sample ? humanise(sample.slug.replace(/-/g, ' ')) : null,
+        symbol: null,
+      }
+    })
+  liveGates = [...liveGates, ...filecoinOnly]
   const maxBytes = Math.max(1, ...liveGates.map((g) => Number(storageByGate.get(g.gate.toLowerCase())?.bytes ?? 0)))
   const maxEntities = Math.max(1, ...liveGates.map((g) => g.entities))
   return liveGates.map((g, index) => {
@@ -418,7 +436,7 @@ export function buildLiveGateBodies(
     const groups = Object.entries(g.groups).map(([k, v]) => `${k}: ${v}`).join(' · ')
     const rows: BodyDetail['rows'] = [
       { label: 'Contract', value: g.gate, mono: true, note: CHAIN_NAME[g.chain] ?? `Chain ${g.chain}` },
-      { label: 'Entities on Arkiv', value: g.entities.toLocaleString('en-US'), note: groups },
+      { label: 'Entities on Arkiv', value: g.entities.toLocaleString('en-US'), note: groups || 'Tagged on Filecoin; no Arkiv entities yet' },
       { label: 'Gate threshold', value: String(g.threshold ?? '—'), note: 'Read from the entities themselves' },
       held
         ? { label: 'Pinned under proof', value: formatBytes(Number(held.bytes)), note: `${held.dataSets} data sets tagged gate=<this contract> on Filecoin` }
@@ -441,7 +459,7 @@ export function buildLiveGateBodies(
       detail: {
         heading: g.name ?? g.gate,
         rows,
-        explorer: (CHAIN_EXPLORER[g.chain] ?? 'https://etherscan.io/address/') + g.gate,
+        explorer: g.chain ? (CHAIN_EXPLORER[g.chain] ?? 'https://etherscan.io/address/') + g.gate : undefined,
       },
     }
   }).sort((a, b) => b.radius - a.radius)
