@@ -318,7 +318,7 @@ export default function Atlas({ deployments, collectionQuotes, arkivGates }: Pro
   }, [])
 
   const meta = arkivGates && arkivGates.length > 0 && axis === 'capitalisation'
-    ? { title: 'Posted & pinned', measure: 'Live gate contracts, sized by what they have published — Arkiv is the index, Filecoin is where the data lives', note: 'Every entity posted on Arkiv (Rabdi) points at encrypted data pinned under proof on Filecoin Onchain Cloud. Switch to Storage to size these contracts by the bytes Filecoin providers are actually holding for them, set by set.' }
+    ? { title: 'Capitalisation', measure: 'Live gate contracts, sized by the market capitalisation of the token that gates them', note: 'A gate token that is not trading has zero capitalisation and sits at minimum size — that is the honest figure, not a missing one. What these contracts have published lives on Filecoin; switch to Storage on Filecoin to size by bytes pinned under proof.' }
     : axisLabel(axis)
 
   return (

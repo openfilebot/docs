@@ -382,6 +382,40 @@ async function gateIcon(rpc, token) {
   return null
 }
 
+const COIN_IDS_BY_SYMBOL = { USDC: 'usd-coin', USDT: 'tether', DAI: 'dai', WETH: 'weth', GLM: 'golem' }
+
+/**
+ * Market capitalisation for a gate token, from CoinGecko (no key):
+ * first by contract address on its chain, then by symbol for majors
+ * (a Sepolia USDC is the same asset class as mainnet USDC for sizing).
+ * Not trading anywhere -> null, which the Atlas renders as $0.
+ */
+async function gateMarketCap(g) {
+  try {
+    const platform = { 1: 'ethereum', 8453: 'base', 10: 'optimistic-ethereum', 11155111: 'ethereum' }[g.chain]
+    if (platform) {
+      const r = await fetch(`https://api.coingecko.com/api/v3/coins/${platform}/contract/${g.gate}`, { signal: AbortSignal.timeout(15_000) })
+      if (r.ok) {
+        const body = await r.json()
+        const cap = body?.market_data?.market_cap?.usd
+        if (typeof cap === 'number') return cap
+      }
+    }
+  } catch { /* fall through to symbol */ }
+  try {
+    const id = COIN_IDS_BY_SYMBOL[String(g.symbol ?? '').toUpperCase()]
+    if (id) {
+      const r = await fetch(`https://api.coingecko.com/api/v3/simple/price?ids=${id}&vs_currencies=usd&include_market_cap=true`, { signal: AbortSignal.timeout(15_000) })
+      if (r.ok) {
+        const body = await r.json()
+        const cap = body?.[id]?.usd_market_cap
+        if (typeof cap === 'number') return cap
+      }
+    }
+  } catch { /* no market */ }
+  return null
+}
+
 async function captureArkivGates() {
   const rows = await arkivQueryAll("grp >= str('haven.')")
   const byGate = new Map()
@@ -402,6 +436,7 @@ async function captureArkivGates() {
     g.name = rpc ? decodeString(await erc20Read(rpc, g.gate, '0x06fdde03').catch(() => null)) : null
     g.symbol = rpc ? decodeString(await erc20Read(rpc, g.gate, '0x95d89b41').catch(() => null)) : null
     g.image = rpc ? await gateIcon(rpc, g.gate) : null
+    g.marketCapUsd = await gateMarketCap(g)
   }
   console.log(`[capture:arkiv] ${rows.length} Haven entities · ${gates.length} live gate contracts`)
   return { capturedAt: new Date().toISOString(), rpc: ARKIV_RPC, totalEntities: rows.length, gates }

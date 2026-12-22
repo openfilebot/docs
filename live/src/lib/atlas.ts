@@ -390,6 +390,8 @@ export interface LiveGate {
   symbol: string | null
   /** Icon resolved from the token contract at capture time, or null. */
   image?: string | null
+  /** Market capitalisation (USD) at capture time; null when not trading. */
+  marketCapUsd?: number | null
 }
 
 const CHAIN_NAME: Record<number, string> = {
@@ -432,7 +434,7 @@ export function buildLiveGateBodies(
     })
   liveGates = [...liveGates, ...filecoinOnly]
   const maxBytes = Math.max(1, ...liveGates.map((g) => Number(storageByGate.get(g.gate.toLowerCase())?.bytes ?? 0)))
-  const maxEntities = Math.max(1, ...liveGates.map((g) => g.entities))
+  const maxCap = Math.max(1, ...liveGates.map((g) => g.marketCapUsd ?? 0))
   return liveGates.map((g, index) => {
     const held = storageByGate.get(g.gate.toLowerCase())
     const groupLabel = (k: string) =>
@@ -440,6 +442,7 @@ export function buildLiveGateBodies(
     const groups = Object.entries(g.groups).map(([k, v]) => `${v} ${groupLabel(k)}`).join(' · ')
     const rows: BodyDetail['rows'] = [
       { label: 'Contract', value: g.gate, mono: true, note: CHAIN_NAME[g.chain] ?? `Chain ${g.chain}` },
+      { label: 'Capitalisation', value: formatUsd(g.marketCapUsd ?? 0), note: g.marketCapUsd ? 'Market source · price is not an on-chain fact' : 'Not trading — capitalisation is zero' },
       { label: 'Posted on Arkiv', value: g.entities.toLocaleString('en-US'), note: groups || 'Stored on Filecoin; nothing posted on Arkiv yet' },
       { label: 'Gate threshold', value: String(g.threshold ?? '—'), note: 'Read from the entities themselves' },
       held
@@ -450,10 +453,10 @@ export function buildLiveGateBodies(
       id: g.gate,
       kind: 'dao' as const,
       label: g.name ?? g.gate.slice(0, 10) + '…',
-      sublabel: axis === 'storage' ? (held ? formatBytes(Number(held.bytes)) : '—') : `${g.entities} entities`,
+      sublabel: axis === 'storage' ? (held ? formatBytes(Number(held.bytes)) : '—') : formatUsd(g.marketCapUsd ?? 0),
       radius: axis === 'storage'
         ? volumetric(Number(held?.bytes ?? 0), maxBytes, 0.66, 2.5)
-        : volumetric(g.entities, maxEntities, 0.66, 2.5),
+        : volumetric(g.marketCapUsd ?? 0, maxCap, 0.66, 2.5),
       orbit: LANE.Culture,
       phase: (index / Math.max(1, liveGates.length)) * Math.PI * 2 + 1.1,
       speed: 0.055 / Math.pow(LANE.Culture / LANE.Lore, 1.4),
