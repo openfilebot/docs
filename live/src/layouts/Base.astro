@@ -113,7 +113,10 @@ const paletteEntries: PaletteEntry[] = [
         }
         // Same reasoning for the network: a reader who chose devnet should never
         // see mainnet figures first and watch them change under them.
-        if (localStorage.getItem('haven:network') === 'devnet') {
+        // Devnet is the default: Haven's live tagged data exists on
+        // calibration/Rabdi, and mainnet figures would read as zeros.
+        // A stored mainnet choice still wins.
+        if (localStorage.getItem('haven:network') !== 'mainnet') {
           document.documentElement.dataset.network = 'devnet'
         }
       } catch (error) {

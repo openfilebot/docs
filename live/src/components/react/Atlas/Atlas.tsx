@@ -84,7 +84,7 @@ export default function Atlas({ deployments, collectionQuotes, arkivGates }: Pro
      Both ledgers arrive as props, so switching is a re-render rather than a
      fetch. The toggle lives in the masthead — Astro chrome, outside this tree —
      so the only channel between them is the document event. */
-  const [network, setNetwork] = useState<Network>('mainnet')
+  const [network, setNetwork] = useState<Network>('devnet')
 
   useEffect(() => {
     setNetwork(currentNetwork())

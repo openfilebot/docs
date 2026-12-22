@@ -42,12 +42,13 @@ export const FILECOIN_DEPLOYMENT: Record<Network, 'mainnet' | 'calibration'> = {
  * The current selection.
  *
  * Reads the attribute rather than storage, so it agrees with what is on screen
- * even mid-transition. Defaults to mainnet, which is what an unqualified figure
- * on this site should always mean.
+ * even mid-transition. Defaults to devnet: that is where Haven's live tagged
+ * data exists (calibration Filecoin, Rabdi Arkiv); a reader's stored choice
+ * still overrides it via the pre-paint script in Base.astro.
  */
 export function currentNetwork(): Network {
-  if (typeof document === 'undefined') return 'mainnet'
-  return document.documentElement.dataset.network === 'devnet' ? 'devnet' : 'mainnet'
+  if (typeof document === 'undefined') return 'devnet'
+  return document.documentElement.dataset.network === 'mainnet' ? 'mainnet' : 'devnet'
 }
 
 /**
