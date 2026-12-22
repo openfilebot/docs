@@ -359,9 +359,28 @@ export const STATIONS: readonly Station[] = [
  * dropped frame, a backgrounded tab, or a camera that needs to know where a body
  * is *right now* all agree on the same answer.
  */
+/**
+ * Orbital inclination (radians) for a body, derived from its phase so it
+ * is stable per body. Flat coplanar circles read as a diagram, not a
+ * system; each orbit is tipped a little out of the plane.
+ */
+export function inclinationOf(body: Body): number {
+  return Math.sin(body.phase * 2.7) * 0.3
+}
+
+/** Position at an absolute orbital angle, on the body's inclined plane. */
+export function positionAtAngle(body: Body, angle: number): [number, number, number] {
+  const incl = inclinationOf(body)
+  const x = Math.cos(angle) * body.orbit
+  const zFlat = Math.sin(angle) * body.orbit
+  // Rotate the flat circle around the X axis by the inclination.
+  const y = -zFlat * Math.sin(incl) + body.elevation * Math.cos(incl)
+  const z = zFlat * Math.cos(incl) + body.elevation * Math.sin(incl)
+  return [x, y, z]
+}
+
 export function positionAt(body: Body, t: number): [number, number, number] {
-  const angle = body.phase + t * body.speed
-  return [Math.cos(angle) * body.orbit, body.elevation, Math.sin(angle) * body.orbit]
+  return positionAtAngle(body, body.phase + t * body.speed)
 }
 
 export function axisLabel(axis: Axis): { title: string; measure: string; note: string } {
@@ -435,8 +454,10 @@ export function buildLiveGateBodies(
   liveGates = [...liveGates, ...filecoinOnly]
   const maxBytes = Math.max(1, ...liveGates.map((g) => Number(storageByGate.get(g.gate.toLowerCase())?.bytes ?? 0)))
   const maxCap = Math.max(1, ...liveGates.map((g) => g.marketCapUsd ?? 0))
+  const LIVE_LANES = [LANE.Lore, LANE.Art, LANE.Culture, LANE.Governance]
   return liveGates.map((g, index) => {
     const held = storageByGate.get(g.gate.toLowerCase())
+    const orbit = LIVE_LANES[index % LIVE_LANES.length]!
     const groupLabel = (k: string) =>
       k.includes('.video') ? 'videos' : k.includes('.audio') ? 'audio files' : k.includes('.file') ? 'files' : k
     const groups = Object.entries(g.groups).map(([k, v]) => `${v} ${groupLabel(k)}`).join(' · ')
@@ -457,9 +478,9 @@ export function buildLiveGateBodies(
       radius: axis === 'storage'
         ? volumetric(Number(held?.bytes ?? 0), maxBytes, 0.66, 2.5)
         : volumetric(g.marketCapUsd ?? 0, maxCap, 0.66, 2.5),
-      orbit: LANE.Culture,
+      orbit,
       phase: (index / Math.max(1, liveGates.length)) * Math.PI * 2 + 1.1,
-      speed: 0.055 / Math.pow(LANE.Culture / LANE.Lore, 1.4),
+      speed: 0.055 / Math.pow(orbit / LANE.Lore, 1.4),
       elevation: Math.sin(index * 1.7) * 1.15,
       hue: CONSTELLATION_HUE.Culture,
       image: g.image ?? null,

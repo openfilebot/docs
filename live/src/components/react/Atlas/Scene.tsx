@@ -3,7 +3,7 @@ import { Canvas, useFrame, useThree, type ThreeEvent } from '@react-three/fiber'
 import { EffectComposer, Bloom, Vignette } from '@react-three/postprocessing'
 import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
-import { STATIONS, STATION_RADIUS, positionAt, type Axis, type Body } from '../../../lib/atlas.ts'
+import { STATIONS, STATION_RADIUS, inclinationOf, positionAt, positionAtAngle, type Axis, type Body } from '../../../lib/atlas.ts'
 
 /**
  * THE ATLAS — SCENE
@@ -76,7 +76,7 @@ function Rig({
     c.minPolarAngle = 0.18
     c.maxPolarAngle = Math.PI - 0.18
     c.autoRotate = true
-    c.autoRotateSpeed = 0.22
+    c.autoRotateSpeed = 0.07
     controls.current = c
 
     const start = () => onInteract(true)
@@ -179,34 +179,26 @@ function Void() {
    Faint rings at each lane radius. Drawn once, never animated: they are the
    graticule of the map and should feel printed onto it.
    ──────────────────────────────────────────────────────────────────────────── */
-function Lanes({ radii }: { radii: number[] }) {
-  const geometries = useMemo(
-    () =>
-      radii.map((radius) => {
-        const points: THREE.Vector3[] = []
-        for (let i = 0; i <= 220; i += 1) {
-          const a = (i / 220) * Math.PI * 2
-          points.push(new THREE.Vector3(Math.cos(a) * radius, 0, Math.sin(a) * radius))
-        }
-        return new THREE.BufferGeometry().setFromPoints(points)
-      }),
-    [radii],
-  )
-
-  // Built here rather than inline so each line can be opted out of picking and
-  // disposed on unmount. Lines carry their own raycast with a screen-space
-  // threshold, and a graticule that can be clicked is a graticule in the way.
+function Lanes({ bodies }: { bodies: Body[] }) {
+  // One full path per body, sampled from the same inclined-orbit math the
+  // bodies actually move on — the old flat rings sat in y=0 while bodies
+  // floated above them, so the graticule lied about every path.
   const lines = useMemo(
     () =>
-      geometries.map((geometry) => {
+      bodies.map((body) => {
+        const pts: THREE.Vector3[] = []
+        for (let i = 0; i <= 160; i += 1) {
+          const [x, y, z] = positionAtAngle(body, (i / 160) * Math.PI * 2)
+          pts.push(new THREE.Vector3(x, y, z))
+        }
         const line = new THREE.Line(
-          geometry,
-          new THREE.LineBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.055 }),
+          new THREE.BufferGeometry().setFromPoints(pts),
+          new THREE.LineBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.05 }),
         )
         line.raycast = NO_PICK
         return line
       }),
-    [geometries],
+    [bodies],
   )
 
   useEffect(
@@ -222,6 +214,48 @@ function Lanes({ radii }: { radii: number[] }) {
     <group>
       {lines.map((line, index) => (
         <primitive key={index} object={line} />
+      ))}
+    </group>
+  )
+}
+
+/** A brighter arc trailing each body along its own orbit — motion you can read. */
+function TrailLine({ body, positions }: { body: Body; positions: React.RefObject<Map<string, THREE.Vector3>> }) {
+  const line = useMemo(() => {
+    const l = new THREE.Line(
+      new THREE.BufferGeometry(),
+      new THREE.LineBasicMaterial({
+        color: new THREE.Color(body.hue[0], body.hue[1], body.hue[2]),
+        transparent: true,
+        opacity: 0.4,
+      }),
+    )
+    l.raycast = NO_PICK
+    return l
+  }, [body])
+  useEffect(() => () => { line.geometry.dispose(); (line.material as THREE.Material).dispose() }, [line])
+  useFrame(() => {
+    const pos = positions.current?.get(body.id)
+    if (!pos) return
+    // Invert the inclination rotation to recover the orbital angle.
+    const incl = inclinationOf(body)
+    const zFlat = (pos.z - body.elevation * Math.sin(incl)) / Math.cos(incl)
+    const head = Math.atan2(zFlat, pos.x)
+    const pts: THREE.Vector3[] = []
+    for (let s = 0; s <= 24; s += 1) {
+      const [x, y, z] = positionAtAngle(body, head - (s / 24) * 0.55)
+      pts.push(new THREE.Vector3(x, y, z))
+    }
+    line.geometry.setFromPoints(pts)
+  })
+  return <primitive object={line} />
+}
+
+function Trails({ bodies, positions }: { bodies: Body[]; positions: React.RefObject<Map<string, THREE.Vector3>> }) {
+  return (
+    <group>
+      {bodies.map((body) => (
+        <TrailLine key={body.id} body={body} positions={positions} />
       ))}
     </group>
   )
@@ -772,7 +806,6 @@ export default function Scene({
   // tells them apart.
   const intent = useRef<Intent>({ origin: null, moved: false })
 
-  const lanes = useMemo(() => [...new Set(bodies.map((b) => Math.round(b.orbit * 2) / 2))], [bodies])
 
   const handleHover = (body: Body | null, client: { x: number; y: number } | null) => {
     setHoveredId(body?.id ?? null)
@@ -808,7 +841,8 @@ export default function Scene({
       <pointLight position={[0, 0, 0]} intensity={38} distance={50} decay={2} color="#ff2e93" />
 
       <Starfield count={quality === 'high' ? 900 : 380} />
-      <Lanes radii={lanes} />
+      <Lanes bodies={bodies} />
+      <Trails bodies={bodies} positions={positions} />
       <Void />
       <Stations operational={operational} />
       <PendingLattice visible={showLattice} />
