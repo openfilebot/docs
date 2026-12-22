@@ -1,0 +1,31 @@
+{
+  "capturedAt": "2026-12-22T22:58:35.977Z",
+  "rpc": "https://rpc.rabdi.db-chain.testnet.arkiv.network",
+  "totalEntities": 287,
+  "gates": [
+    {
+      "gate": "0x52d139ad7eeb842e4c9ce7ee0a6143ffde89b73d",
+      "chain": 11155111,
+      "entities": 264,
+      "groups": {
+        "haven.video.full": 264
+      },
+      "threshold": 1,
+      "gateType": 3,
+      "name": "Haven Gate Token",
+      "symbol": "HAVEN"
+    },
+    {
+      "gate": "0x1c7d4b196cb0c7b01d743fbc6116a902379c7238",
+      "chain": 11155111,
+      "entities": 20,
+      "groups": {
+        "haven.audio.full": 20
+      },
+      "threshold": "0xf4240",
+      "gateType": 3,
+      "name": "USDC",
+      "symbol": "USDC"
+    }
+  ]
+}

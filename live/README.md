@@ -45,21 +45,14 @@ sets, leaf counts, bytes under proof, payer addresses, storage providers, piece
 CIDs and USDFC escrow — read from `PDPVerifier`,
 `FilecoinWarmStorageService`/`StateView` and `FilecoinPay` on FEVM.
 
-**Mocked — `src/lib/attribution.ts`.** Which community each uploading address
-publishes for. No Filecoin contract records it and it cannot be derived from
-chain state: an address paying to pin bytes looks identical whichever community
-it publishes for. That mapping is an Arkiv entity, and Arkiv is the only
-non-operational network in the stack, so the assignment is a deterministic
-placeholder. The byte totals it aggregates are real; only the grouping is
-invented, and every figure derived from it carries `ATTRIBUTION_CAVEAT` in the
-interface.
-
-In production the module is deleted. The Arkiv entity for an uploader carries the
-community and the piece CIDs, and the uploader's address is the join key — the
-same `0x…` appears in the Arkiv entity, in the community's token or NFT contract
-on its own chain, and as the `payer` on the Filecoin data set. Three chains, one
-address. Only the body of `attributeUploaders` changes; its return shape is
-already the shape of that lookup.
+**Per-DAO storage — `src/lib/attribution.ts`.** haven-cli stamps every new
+data set with `source=haven` and a dynamic `gate=<token contract>` tag, and
+`capture.mjs` reads that metadata back (`getAllDataSetMetadata`) and aggregates
+bytes per gate address. `attributeByGate` joins that address to the gate table,
+so a community's storage figure is a real on-chain sum over its tagged sets.
+Sets uploaded before the tag shipped carry no `gate` and stay unattributed —
+never assigned from the payer by guesswork. Figures derived from the tag carry
+`ATTRIBUTION_CAVEAT`, which now states exactly that boundary.
 
 **Arkiv itself** is probed on every load and currently returns 503. It is drawn
 as absent — unlit station, dashed edges, explicit "awaiting the metadata index"

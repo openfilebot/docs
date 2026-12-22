@@ -2,7 +2,8 @@
  * ATTRIBUTION — uploader address → community
  *
  * ─────────────────────────────────────────────────────────────────────────────
- * TODO — REPLACE WITH ARKIV. This is the only mocked data in the project.
+ * Per-DAO grouping is read from the data sets' own gate=<token contract>
+ * metadata tag (stamped by haven-cli alongside source=haven).
  * ─────────────────────────────────────────────────────────────────────────────
  *
  * What is real here: every byte, every data set, every uploader address. Those
@@ -52,41 +53,38 @@ export interface CommunityStorage {
   providers: number
 }
 
-/** FNV-1a. Small, fast and stable — the exact function does not matter, only
- *  that the same address always lands on the same community. */
-function hash(input: string): number {
-  let h = 0x811c9dc5
-  for (let i = 0; i < input.length; i += 1) {
-    h ^= input.charCodeAt(i)
-    h = Math.imul(h, 0x01000193) >>> 0
-  }
-  return h >>> 0
+/**
+ * Group Haven-tagged data sets under their community.
+ *
+ * The join key is the gate token contract: haven-cli stamps every new
+ * data set with source=haven and gate=<token contract>, and capture.mjs
+ * aggregates bytes per gate address. That address is the same 0x that
+ * keys GATES, so no payer guessing and no Arkiv dependency are involved.
+ * Sets uploaded before the tag shipped carry no gate and are absent
+ * here — unattributed, never assigned by hash.
+ */
+export interface DaoStorageRecord {
+  /** Gate token contract address (lowercase 0x). */
+  gate: string
+  bytes: string
+  dataSets: number
+  uploaders: number
+  providers: number
 }
 
-/**
- * Group real uploader records under community slugs.
- *
- * @param uploaders Real payer records read from the pin contracts.
- * @returns A map of community slug → aggregated storage. Communities with no
- *          assigned uploader are absent rather than zeroed, so a caller can tell
- *          "nothing attributed" apart from "attributed nothing".
- */
-export function attributeUploaders(uploaders: UploaderRecord[]): Map<string, CommunityStorage> {
+export function attributeByGate(records: DaoStorageRecord[]): Map<string, CommunityStorage> {
+  const slugByGate = new Map(GATES.map((g) => [g.address.toLowerCase(), g.slug]))
   const out = new Map<string, CommunityStorage>()
-
-  for (const record of uploaders) {
-    // ── MOCK ── the one line that Arkiv replaces.
-    const gate = GATES[hash(record.uploader.toLowerCase()) % GATES.length]
-    if (!gate) continue
-
-    const entry = out.get(gate.slug) ?? { bytes: 0, uploaders: 0, dataSets: 0, providers: 0 }
+  for (const record of records ?? []) {
+    const slug = slugByGate.get(String(record.gate).toLowerCase())
+    if (!slug) continue
+    const entry = out.get(slug) ?? { bytes: 0, uploaders: 0, dataSets: 0, providers: 0 }
     entry.bytes += Number(record.bytes)
-    entry.uploaders += 1
+    entry.uploaders += record.uploaders
     entry.dataSets += record.dataSets
     entry.providers += record.providers
-    out.set(gate.slug, entry)
+    out.set(slug, entry)
   }
-
   return out
 }
 
@@ -96,4 +94,4 @@ export function attributeUploaders(uploaders: UploaderRecord[]): Map<string, Com
  * drift between the axis panel, the inspector and the brief.
  */
 export const ATTRIBUTION_CAVEAT =
-  'On-chain byte totals are read live from Filecoin Warm Storage; uploader-to-DataDAO grouping is illustrative while mainnet archives migrate from Arkiv Rabdi testnet.'
+  'Storage per DataDAO is aggregated from data sets tagged source=haven with gate=<token contract> on Filecoin Warm Storage; sets uploaded before that tag shipped are shown as unattributed.'

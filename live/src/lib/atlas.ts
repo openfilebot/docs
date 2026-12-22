@@ -27,7 +27,7 @@
 import { CHAINS, GATES, type GateSpec } from './chains.ts'
 import type { GateFacts } from './live.ts'
 import type { MarketQuote } from './market.ts'
-import { attributeUploaders, ATTRIBUTION_CAVEAT, type CommunityStorage, type UploaderRecord } from './attribution.ts'
+import { attributeByGate, ATTRIBUTION_CAVEAT, type DaoStorageRecord, type UploaderRecord } from './attribution.ts'
 import { acquireLink, thresholdLink } from './threshold.ts'
 
 export type Axis = 'capitalisation' | 'storage'
@@ -148,6 +148,8 @@ export interface DaoInput {
   quotes: Map<string, MarketQuote>
   /** Real payer records from the Filecoin pin contracts. */
   uploaders: UploaderRecord[]
+  /** Per-gate storage aggregates from Haven-tagged data sets. */
+  daos?: DaoStorageRecord[]
   /** Which measure sets the size of every body. */
   axis: Axis
 }
@@ -165,11 +167,11 @@ export interface DaoInput {
  * not publish the archive, so sizing anything by provider would answer a question
  * about Filecoin rather than about the communities Haven serves.
  */
-export function buildDaoBodies({ facts, quotes, uploaders, axis }: DaoInput): Body[] {
+export function buildDaoBodies({ facts, quotes, uploaders, daos, axis }: DaoInput): Body[] {
   const caps = GATES.map((gate) => quotes.get(gate.slug)?.marketCapUsd ?? 0)
   const maxCap = Math.max(1, ...caps)
 
-  const storage = attributeUploaders(uploaders)
+  const storage = attributeByGate(daos ?? [])
   const maxBytes = Math.max(1, ...GATES.map((gate) => storage.get(gate.slug)?.bytes ?? 0))
 
   // Distribute each constellation's members evenly around their own lane so no
@@ -227,7 +229,7 @@ export function buildDaoBodies({ facts, quotes, uploaders, axis }: DaoInput): Bo
         value: formatBytes(held.bytes),
         note: `Real sum over ${held.uploaders} uploader ${
           held.uploaders === 1 ? 'address' : 'addresses'
-        } — leaf count × 32 bytes from the pin contracts. ${ATTRIBUTION_CAVEAT}`,
+        } on data sets tagged gate=<this contract> — leaf count × 32 bytes from the pin contracts. ${ATTRIBUTION_CAVEAT}`,
       })
       rows.push({
         label: 'Data sets',
@@ -276,10 +278,7 @@ export function buildDaoBodies({ facts, quotes, uploaders, axis }: DaoInput): Bo
         // to acquire the asset, and where to check whether they already qualify.
         acquire: acquireLink(gate),
         enrol: thresholdLink(gate),
-        pending: [
-          'Which uploader addresses belong to this community',
-          'The piece CIDs bound to its archive',
-        ],
+        pending: ['The piece CIDs bound to its archive'],
       },
     }
   }).sort((a, b) => b.radius - a.radius)
@@ -377,4 +376,73 @@ export function axisLabel(axis: Axis): { title: string; measure: string; note: s
         measure: 'The same sixteen communities, sized by the bytes their uploaders have pinned under proof',
         note: `The demand side, read from the Filecoin pin contracts on FEVM — what a community has stored, not what a provider holds. ${ATTRIBUTION_CAVEAT}`,
       }
+}
+
+/* ── Live Arkiv gate bodies ─────────────────────────────────────────────── */
+
+export interface LiveGate {
+  gate: string
+  chain: number
+  entities: number
+  groups: Record<string, number>
+  threshold: number | string | null
+  name: string | null
+  symbol: string | null
+}
+
+const CHAIN_NAME: Record<number, string> = {
+  1: 'Ethereum', 8453: 'Base', 10: 'OP Mainnet', 11155111: 'Ethereum Sepolia',
+}
+const CHAIN_EXPLORER: Record<number, string> = {
+  1: 'https://etherscan.io/address/', 8453: 'https://basescan.org/address/',
+  10: 'https://optimistic.etherscan.io/address/', 11155111: 'https://sepolia.etherscan.io/address/',
+}
+
+/**
+ * The map's real population: contracts actually posting Haven entities on
+ * Arkiv right now (captured by scripts/capture.mjs --arkiv). Storage sizing
+ * joins the Filecoin per-gate aggregates by contract address; the
+ * capitalisation axis sizes by entities posted, since a testnet gate token
+ * has no market to capitalise — the panel says so.
+ */
+export function buildLiveGateBodies(
+  liveGates: LiveGate[],
+  daos: DaoStorageRecord[] | undefined,
+  axis: Axis,
+): Body[] {
+  const storageByGate = new Map((daos ?? []).map((d) => [d.gate.toLowerCase(), d]))
+  const maxBytes = Math.max(1, ...liveGates.map((g) => Number(storageByGate.get(g.gate.toLowerCase())?.bytes ?? 0)))
+  const maxEntities = Math.max(1, ...liveGates.map((g) => g.entities))
+  return liveGates.map((g, index) => {
+    const held = storageByGate.get(g.gate.toLowerCase())
+    const groups = Object.entries(g.groups).map(([k, v]) => `${k}: ${v}`).join(' · ')
+    const rows: BodyDetail['rows'] = [
+      { label: 'Contract', value: g.gate, mono: true, note: CHAIN_NAME[g.chain] ?? `Chain ${g.chain}` },
+      { label: 'Entities on Arkiv', value: g.entities.toLocaleString('en-US'), note: groups },
+      { label: 'Gate threshold', value: String(g.threshold ?? '—'), note: 'Read from the entities themselves' },
+      held
+        ? { label: 'Pinned under proof', value: formatBytes(Number(held.bytes)), note: `${held.dataSets} data sets tagged gate=<this contract> on Filecoin` }
+        : { label: 'Pinned under proof', value: '—', note: 'No Filecoin data set carries this gate tag yet' },
+    ]
+    return {
+      id: g.gate,
+      kind: 'dao' as const,
+      label: g.name ?? g.gate.slice(0, 10) + '…',
+      sublabel: axis === 'storage' ? (held ? formatBytes(Number(held.bytes)) : '—') : `${g.entities} entities`,
+      radius: axis === 'storage'
+        ? volumetric(Number(held?.bytes ?? 0), maxBytes, 0.66, 2.5)
+        : volumetric(g.entities, maxEntities, 0.66, 2.5),
+      orbit: LANE.Culture,
+      phase: (index / Math.max(1, liveGates.length)) * Math.PI * 2 + 1.1,
+      speed: 0.055 / Math.pow(LANE.Culture / LANE.Lore, 1.4),
+      elevation: Math.sin(index * 1.7) * 1.15,
+      hue: CONSTELLATION_HUE.Culture,
+      image: null,
+      detail: {
+        heading: g.name ?? g.gate,
+        rows,
+        explorer: (CHAIN_EXPLORER[g.chain] ?? 'https://etherscan.io/address/') + g.gate,
+      },
+    }
+  }).sort((a, b) => b.radius - a.radius)
 }

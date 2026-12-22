@@ -87,7 +87,27 @@ const pdpAbi = parseAbi([
  */
 const warmStorageViewAbi = parseAbi([
   'function getDataSet(uint256 id) view returns (uint256 pdpRailId, uint256 cacheMissRailId, uint256 cdnRailId, address payer, address serviceProvider, address payee, uint256 w6, uint256 clientDataSetId, uint256 w8, address w9, uint256 w10, uint256 w11, uint256 w12)',
+  'function getAllDataSetMetadata(uint256 dataSetId) view returns (string[] keys, string[] values)',
 ])
+
+/**
+ * Per-DAO storage: Haven data sets carry source=haven plus a dynamic
+ * gate=<token contract> tag (see haven-cli). A set counts toward a DAO
+ * only when both are present and the gate is a well-formed address; the
+ * docs Atlas joins that address to its gate table. Sets without the tag
+ * (everything uploaded before it shipped) stay unattributed — never
+ * guessed from the payer.
+ */
+function metadataGate(result) {
+  if (result?.status !== 'success') return null
+  const [keys, values] = result.result ?? []
+  if (!keys || !values) return null
+  const meta = {}
+  keys.forEach((k, i) => { meta[String(k).toLowerCase()] = values[i] })
+  if (meta.source !== 'haven') return null
+  const gate = String(meta.gate ?? '').toLowerCase()
+  return /^0x[0-9a-f]{40}$/.test(gate) ? gate : null
+}
 
 const registryAbi = parseAbi(['function activeProviderCount() view returns (uint256)'])
 const erc20Abi = parseAbi([
@@ -131,15 +151,8 @@ async function captureLedger(network) {
   const created = Number(nextId)
   const ids = Array.from({ length: Math.max(0, created - 1) }, (_, i) => BigInt(i + 1))
 
-  const contracts = ids.flatMap((id) => [
-    { address: d.pdpVerifier, abi: pdpAbi, functionName: 'dataSetLive', args: [id] },
-    { address: d.pdpVerifier, abi: pdpAbi, functionName: 'getDataSetLeafCount', args: [id] },
-    { address: d.pdpVerifier, abi: pdpAbi, functionName: 'getDataSetStorageProvider', args: [id] },
-    { address: d.warmStorageView, abi: warmStorageViewAbi, functionName: 'getDataSet', args: [id] },
-  ])
-
-  console.log(`[capture:${network}] ${created - 1} data sets → ${contracts.length} reads`)
-  const results = await client.multicall({ contracts, allowFailure: true, batchSize: 3_072 })
+  const STRIDE = 4
+  console.log(`[capture:${network}] ${created - 1} data sets → ${ids.length * STRIDE} reads`)
 
   const ZERO = '0x0000000000000000000000000000000000000000'
 
@@ -151,38 +164,78 @@ async function captureLedger(network) {
   let unattributedSets = 0
   const byProvider = new Map()
   const byUploader = new Map()
+  const byGate = new Map()
+  const liveRows = []
 
-  const STRIDE = 4
-  for (let i = 0; i < ids.length; i += 1) {
-    const live = results[i * STRIDE]
-    const leaf = results[i * STRIDE + 1]
-    const provider = results[i * STRIDE + 2]
-    const record = results[i * STRIDE + 3]
-    if (live?.status !== 'success' || live.result !== true) continue
-    if (leaf?.status !== 'success') continue
+  // Chunked: holding every result for tens of thousands of sets at once
+  // OOMs the capture, so process and discard one chunk at a time.
+  const SET_CHUNK = 1500
+  for (let off = 0; off < ids.length; off += SET_CHUNK) {
+    const chunkIds = ids.slice(off, off + SET_CHUNK)
+    const contracts = chunkIds.flatMap((id) => [
+      { address: d.pdpVerifier, abi: pdpAbi, functionName: 'dataSetLive', args: [id] },
+      { address: d.pdpVerifier, abi: pdpAbi, functionName: 'getDataSetLeafCount', args: [id] },
+      { address: d.pdpVerifier, abi: pdpAbi, functionName: 'getDataSetStorageProvider', args: [id] },
+      { address: d.warmStorageView, abi: warmStorageViewAbi, functionName: 'getDataSet', args: [id] },
+    ])
+    const results = await client.multicall({ contracts, allowFailure: true, batchSize: 3_072 })
+    for (let i = 0; i < chunkIds.length; i += 1) {
+      const live = results[i * STRIDE]
+      const leaf = results[i * STRIDE + 1]
+      const provider = results[i * STRIDE + 2]
+      const record = results[i * STRIDE + 3]
+      if (live?.status !== 'success' || live.result !== true) continue
+      if (leaf?.status !== 'success') continue
 
-    const leaves = leaf.result
-    liveDataSets += 1
-    totalLeaves += leaves
+      const leaves = leaf.result
+      liveDataSets += 1
+      totalLeaves += leaves
 
-    const providerKey = provider?.status === 'success' ? provider.result : 'unknown'
-    const entry = byProvider.get(providerKey) ?? { leaves: 0n, dataSets: 0 }
-    entry.leaves += leaves
-    entry.dataSets += 1
-    byProvider.set(providerKey, entry)
+      const providerKey = provider?.status === 'success' ? provider.result : 'unknown'
+      const entry = byProvider.get(providerKey) ?? { leaves: 0n, dataSets: 0 }
+      entry.leaves += leaves
+      entry.dataSets += 1
+      byProvider.set(providerKey, entry)
 
-    // ── The demand side ──
-    const payer = record?.status === 'success' ? record.result[3] : ZERO
-    if (!payer || payer === ZERO) {
-      unattributedLeaves += leaves
-      unattributedSets += 1
-      continue
+      // ── The demand side ──
+      const payer = record?.status === 'success' ? record.result[3] : ZERO
+      if (!payer || payer === ZERO) {
+        unattributedLeaves += leaves
+        unattributedSets += 1
+        continue
+      }
+      const up = byUploader.get(payer) ?? { leaves: 0n, dataSets: 0, providers: new Set() }
+      up.leaves += leaves
+      up.dataSets += 1
+      if (providerKey !== 'unknown') up.providers.add(providerKey)
+      byUploader.set(payer, up)
+
+      liveRows.push({ id: chunkIds[i], leaves, payer, providerKey })
     }
-    const up = byUploader.get(payer) ?? { leaves: 0n, dataSets: 0, providers: new Set() }
-    up.leaves += leaves
-    up.dataSets += 1
-    if (providerKey !== 'unknown') up.providers.add(providerKey)
-    byUploader.set(payer, up)
+  }
+
+  // Phase 2: metadata only for live sets, in bounded chunks — reading it
+  // for every created set (tens of thousands, most dead) OOMs the capture.
+  const META_CHUNK = 1500
+  for (let off = 0; off < liveRows.length; off += META_CHUNK) {
+    const rows = liveRows.slice(off, off + META_CHUNK)
+    const metaResults = await client.multicall({
+      contracts: rows.map((row) => ({
+        address: d.warmStorageView, abi: warmStorageViewAbi,
+        functionName: 'getAllDataSetMetadata', args: [row.id],
+      })),
+      allowFailure: true, batchSize: 3_072,
+    })
+    rows.forEach((row, j) => {
+      const gate = metadataGate(metaResults[j])
+      if (!gate) return
+      const dao = byGate.get(gate) ?? { leaves: 0n, dataSets: 0, uploaders: new Set(), providers: new Set() }
+      dao.leaves += row.leaves
+      dao.dataSets += 1
+      dao.uploaders.add(row.payer)
+      if (row.providerKey !== 'unknown') dao.providers.add(row.providerKey)
+      byGate.set(gate, dao)
+    })
   }
 
   const totalBytes = totalLeaves * BYTES_PER_LEAF
@@ -218,9 +271,20 @@ async function captureLedger(network) {
       `${(Number(unattributedLeaves * BYTES_PER_LEAF) / 1e12).toFixed(2)} TB unattributed · ${elapsed}s`,
   )
 
+  const daos = [...byGate.entries()]
+    .map(([gate, entry]) => ({
+      gate,
+      bytes: (entry.leaves * BYTES_PER_LEAF).toString(),
+      dataSets: entry.dataSets,
+      uploaders: entry.uploaders.size,
+      providers: entry.providers.size,
+    }))
+    .sort((a, b) => (BigInt(b.bytes) > BigInt(a.bytes) ? 1 : -1))
+
   return {
     network,
     chainId: d.chainId,
+    daos,
     blockNumber: blockNumber.toString(),
     capturedAt: new Date().toISOString(),
     dataSetsCreated: created,
@@ -242,6 +306,78 @@ async function captureLedger(network) {
       escrowed: escrowed.toString(),
     },
   }
+}
+
+
+/* ── Arkiv live gates ──────────────────────────────────────────────────── */
+
+/**
+ * The actual contracts posting Haven data on Arkiv, enumerated live from
+ * the Rabdi RPC (arkiv_query, 100-row pages — the node maximum). A DAO on
+ * the map is a gate_token that real entities carry, not a sample list:
+ * grouped by (gate_token, gate_chain) with per-group entity counts, and
+ * the token's name/symbol read from its own chain.
+ */
+const ARKIV_RPC = 'https://rpc.rabdi.db-chain.testnet.arkiv.network'
+const GATE_CHAIN_RPC = { 11155111: 'https://ethereum-sepolia-rpc.publicnode.com', 1: 'https://ethereum-rpc.publicnode.com', 8453: 'https://mainnet.base.org', 10: 'https://optimism.publicnode.com' }
+
+async function arkivQueryAll(query) {
+  const rows = []
+  for (let offset = 0; ; offset += 100) {
+    const resp = await fetch(ARKIV_RPC, {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'arkiv_query',
+        params: [query, { select: { key: true, attributes: true }, limit: 100, offset }] }),
+      signal: AbortSignal.timeout(30_000),
+    })
+    const json = await resp.json()
+    if (json.error) throw new Error(`arkiv_query: ${json.error.message}`)
+    const data = json.result?.data ?? []
+    rows.push(...data)
+    if (data.length < 100) break
+  }
+  return rows
+}
+
+async function erc20Read(rpc, token, signature) {
+  const resp = await fetch(rpc, {
+    method: 'POST', headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'eth_call', params: [{ to: token, data: signature }, 'latest'] }),
+    signal: AbortSignal.timeout(15_000),
+  })
+  const json = await resp.json()
+  return json.result ?? null
+}
+
+function decodeString(hex) {
+  if (!hex || hex === '0x' || hex.length < 130) return null
+  const len = Number(BigInt(`0x${hex.slice(66, 130)}`))
+  const bytes = hex.slice(130, 130 + len * 2)
+  return Buffer.from(bytes, 'hex').toString('utf8') || null
+}
+
+async function captureArkivGates() {
+  const rows = await arkivQueryAll("grp >= str('haven.')")
+  const byGate = new Map()
+  for (const row of rows) {
+    const a = Object.fromEntries((row.attributes ?? []).map((x) => [x.name, x.value]))
+    if (!a.gate_token) continue
+    const gate = String(a.gate_token).toLowerCase()
+    const chain = Number(a.gate_chain ?? 0)
+    const key = `${gate}|${chain}`
+    const e = byGate.get(key) ?? { gate, chain, entities: 0, groups: {}, threshold: a.gate_threshold ?? null, gateType: a.gate_type ?? null }
+    e.entities += 1
+    e.groups[a.grp ?? 'unknown'] = (e.groups[a.grp ?? 'unknown'] ?? 0) + 1
+    byGate.set(key, e)
+  }
+  const gates = [...byGate.values()].sort((x, y) => y.entities - x.entities)
+  for (const g of gates) {
+    const rpc = GATE_CHAIN_RPC[g.chain]
+    g.name = rpc ? decodeString(await erc20Read(rpc, g.gate, '0x06fdde03').catch(() => null)) : null
+    g.symbol = rpc ? decodeString(await erc20Read(rpc, g.gate, '0x95d89b41').catch(() => null)) : null
+  }
+  console.log(`[capture:arkiv] ${rows.length} Haven entities · ${gates.length} live gate contracts`)
+  return { capturedAt: new Date().toISOString(), rpc: ARKIV_RPC, totalEntities: rows.length, gates }
 }
 
 /* ── Collection quotes ──────────────────────────────────────────────────── */
@@ -325,7 +461,15 @@ async function write(name, value) {
 
 async function main() {
   const args = new Set(process.argv.slice(2))
-  const only = args.has('--storage') ? 'storage' : args.has('--market') ? 'market' : 'all'
+  const only = args.has('--storage') ? 'storage' : args.has('--market') ? 'market' : args.has('--arkiv') ? 'arkiv' : 'all'
+
+  if (only === 'all' || only === 'arkiv') {
+    const arkiv = await captureArkivGates().catch((error) => {
+      console.error('[capture:arkiv] failed:', String(error).slice(0, 200))
+      return null
+    })
+    if (arkiv) await write('arkiv-gates.json', arkiv)
+  }
 
   if (only === 'all' || only === 'storage') {
     const [mainnet, calibration] = await Promise.all([

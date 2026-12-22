@@ -3,6 +3,7 @@ import Base from '../layouts/Base.astro'
 import Masthead from '../components/Masthead.astro'
 import Atlas from '../components/react/Atlas/Atlas.tsx'
 import ledger from '../data/storage-ledger.json'
+import arkivGatesData from '../data/arkiv-gates.json'
 import collections from '../data/collection-quotes.json'
 import '../styles/atlas.css'
 import { CHAINS } from '../lib/chains.ts'
@@ -20,6 +21,13 @@ import type { MarketQuote } from '../lib/market.ts'
 const shape = (network: (typeof ledger)['mainnet'] | undefined) => {
   const d = network ?? ({} as NonNullable<typeof network>)
   return {
+    daos: ((d as { daos?: unknown[] }).daos ?? []) as Array<{
+      gate: string
+      bytes: string
+      dataSets: number
+      uploaders: number
+      providers: number
+    }>,
     uploaders: (d.uploaders ?? []).map((entry: (typeof d)['uploaders'][number]) => ({
       uploader: entry.uploader,
       bytes: entry.bytes,
@@ -71,7 +79,7 @@ const collectionQuotes: MarketQuote[] = (collections.quotes ?? []).map((quote) =
 
   <h1 class="sr-only">Network — live view of DataDAOs, Filecoin storage, and Arkiv Network</h1>
 
-  <Atlas client:only="react" deployments={deployments} collectionQuotes={collectionQuotes} />
+  <Atlas client:only="react" deployments={deployments} collectionQuotes={collectionQuotes} arkivGates={arkivGatesData.gates ?? []} />
 
   <noscript>
     <div class="atlas-noscript">

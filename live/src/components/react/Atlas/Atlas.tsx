@@ -2,6 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Scene from './Scene.tsx'
 import {
   buildDaoBodies,
+  buildLiveGateBodies,
+  type LiveGate,
   CONSTELLATIONS,
   axisLabel,
   type Axis,
@@ -37,6 +39,7 @@ interface UploaderRow {
 
 interface Deployment {
   uploaders: UploaderRow[]
+  daos?: Array<{ gate: string; bytes: string; dataSets: number; uploaders: number; providers: number }>
   chainLabel: string
   storage: {
     totalBytes: string
@@ -58,6 +61,8 @@ interface Props {
   /** Both Filecoin deployments, captured at build time. */
   deployments: Record<Network, Deployment>
   collectionQuotes: MarketQuote[]
+  /** Contracts actually posting Haven entities on Arkiv, captured live. */
+  arkivGates?: LiveGate[]
 }
 
 const AXES: Array<{ id: Axis; label: string; key: string }> = [
@@ -74,7 +79,7 @@ function formatUnits(value: string, decimals: number): string {
   }
 }
 
-export default function Atlas({ deployments, collectionQuotes }: Props) {
+export default function Atlas({ deployments, collectionQuotes, arkivGates }: Props) {
   /* ── Which deployment is on screen ──────────────────────────────────────
      Both ledgers arrive as props, so switching is a re-render rather than a
      fetch. The toggle lives in the masthead — Astro chrome, outside this tree —
@@ -196,8 +201,10 @@ export default function Atlas({ deployments, collectionQuotes }: Props) {
   // them rather than replacing them, so a body keeps its identity, its artwork
   // and its lane, and only its size changes.
   const bodies = useMemo(
-    () => buildDaoBodies({ facts, quotes, uploaders, axis }),
-    [facts, quotes, uploaders, axis],
+    () => (arkivGates && arkivGates.length > 0
+      ? buildLiveGateBodies(arkivGates, deployment.daos, axis)
+      : buildDaoBodies({ facts, quotes, uploaders, daos: deployment.daos, axis })),
+    [facts, quotes, uploaders, deployment.daos, arkivGates, axis],
   )
 
   const visible = useMemo(() => {
@@ -286,7 +293,9 @@ export default function Atlas({ deployments, collectionQuotes }: Props) {
     setSelectedId((current) => (id === null || current === id ? null : id))
   }, [])
 
-  const meta = axisLabel(axis)
+  const meta = arkivGates && arkivGates.length > 0 && axis === 'capitalisation'
+    ? { title: 'Entities', measure: 'Contracts actually posting Haven entities on Arkiv, sized by entities posted', note: 'Live gate contracts from Arkiv (Rabdi) — a testnet gate token has no market capitalisation, so this axis counts what each contract has actually published.' }
+    : axisLabel(axis)
 
   return (
     <div className="atlas" data-axis={axis}>
