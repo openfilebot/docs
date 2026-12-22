@@ -553,8 +553,9 @@ export default function Atlas({ deployments, collectionQuotes, arkivGates }: Pro
               the answering count on the right. */}
           <span className="atlas-telemetry-figure">{bytesInline(havenBytes)}</span>
           <span className="atlas-telemetry-note">
-            {integer(havenSets)} data sets tagged source=haven across {integer(havenGateCount)}{' '}
-            gate contracts · {integer(arkivEntityCount)} entities posted on Arkiv
+            {integer(havenSets)} stored {havenSets === 1 ? 'data set' : 'data sets'} ·{' '}
+            {integer(havenGateCount)} {havenGateCount === 1 ? 'community' : 'communities'} ·{' '}
+            {integer(arkivEntityCount)} posts on Arkiv
           </span>
         </div>
 

@@ -433,14 +433,16 @@ export function buildLiveGateBodies(
   const maxEntities = Math.max(1, ...liveGates.map((g) => g.entities))
   return liveGates.map((g, index) => {
     const held = storageByGate.get(g.gate.toLowerCase())
-    const groups = Object.entries(g.groups).map(([k, v]) => `${k}: ${v}`).join(' · ')
+    const groupLabel = (k: string) =>
+      k.includes('.video') ? 'videos' : k.includes('.audio') ? 'audio files' : k.includes('.file') ? 'files' : k
+    const groups = Object.entries(g.groups).map(([k, v]) => `${v} ${groupLabel(k)}`).join(' · ')
     const rows: BodyDetail['rows'] = [
       { label: 'Contract', value: g.gate, mono: true, note: CHAIN_NAME[g.chain] ?? `Chain ${g.chain}` },
-      { label: 'Entities on Arkiv', value: g.entities.toLocaleString('en-US'), note: groups || 'Tagged on Filecoin; no Arkiv entities yet' },
+      { label: 'Posted on Arkiv', value: g.entities.toLocaleString('en-US'), note: groups || 'Stored on Filecoin; nothing posted on Arkiv yet' },
       { label: 'Gate threshold', value: String(g.threshold ?? '—'), note: 'Read from the entities themselves' },
       held
-        ? { label: 'Pinned under proof', value: formatBytes(Number(held.bytes)), note: `${held.dataSets} data sets tagged gate=<this contract> on Filecoin` }
-        : { label: 'Pinned under proof', value: '—', note: 'No Filecoin data set carries this gate tag yet' },
+        ? { label: 'Pinned under proof', value: formatBytes(Number(held.bytes)), note: `Across ${held.dataSets} stored ${held.dataSets === 1 ? 'data set' : 'data sets'} on Filecoin, each marked with this contract as its community tag` }
+        : { label: 'Pinned under proof', value: '—', note: 'Nothing stored under this contract on Filecoin yet' },
     ]
     return {
       id: g.gate,
