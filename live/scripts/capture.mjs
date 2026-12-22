@@ -356,6 +356,32 @@ function decodeString(hex) {
   return Buffer.from(bytes, 'hex').toString('utf8') || null
 }
 
+const toHttp = (uri) => uri.startsWith('ipfs://') ? `https://ipfs.io/ipfs/${uri.slice(7)}` : uri
+
+/**
+ * A community's icon, from the token contract itself: contractURI
+ * (0xe8a3d485) points at metadata JSON whose `image` is the icon, the
+ * same route docs/lib/protocol.ts specifies. Fallback is the public
+ * TrustWallet asset path. Null when neither exists — the planet then
+ * renders its plain material, never a guessed logo.
+ */
+async function gateIcon(rpc, token) {
+  try {
+    const uri = decodeString(await erc20Read(rpc, token, '0xe8a3d485'))
+    if (uri) {
+      const meta = await (await fetch(toHttp(uri), { signal: AbortSignal.timeout(10_000) })).json()
+      if (meta?.image) return toHttp(String(meta.image))
+      if (meta?.image_url) return toHttp(String(meta.image_url))
+    }
+  } catch { /* no contractURI — try the asset path */ }
+  try {
+    const url = `https://raw.githubusercontent.com/trustwallet/assets/master/blockchains/ethereum/assets/${token}/logo.png`
+    const head = await fetch(url, { method: 'HEAD', signal: AbortSignal.timeout(10_000) })
+    if (head.ok) return url
+  } catch { /* no logo on file */ }
+  return null
+}
+
 async function captureArkivGates() {
   const rows = await arkivQueryAll("grp >= str('haven.')")
   const byGate = new Map()
@@ -375,6 +401,7 @@ async function captureArkivGates() {
     const rpc = GATE_CHAIN_RPC[g.chain]
     g.name = rpc ? decodeString(await erc20Read(rpc, g.gate, '0x06fdde03').catch(() => null)) : null
     g.symbol = rpc ? decodeString(await erc20Read(rpc, g.gate, '0x95d89b41').catch(() => null)) : null
+    g.image = rpc ? await gateIcon(rpc, g.gate) : null
   }
   console.log(`[capture:arkiv] ${rows.length} Haven entities · ${gates.length} live gate contracts`)
   return { capturedAt: new Date().toISOString(), rpc: ARKIV_RPC, totalEntities: rows.length, gates }

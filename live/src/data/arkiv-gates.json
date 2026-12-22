@@ -1,5 +1,5 @@
 {
-  "capturedAt": "2026-12-22T22:58:35.977Z",
+  "capturedAt": "2026-12-22T23:31:20.285Z",
   "rpc": "https://rpc.rabdi.db-chain.testnet.arkiv.network",
   "totalEntities": 287,
   "gates": [
@@ -13,7 +13,8 @@
       "threshold": 1,
       "gateType": 3,
       "name": "Haven Gate Token",
-      "symbol": "HAVEN"
+      "symbol": "HAVEN",
+      "image": null
     },
     {
       "gate": "0x1c7d4b196cb0c7b01d743fbc6116a902379c7238",
@@ -25,7 +26,8 @@
       "threshold": "0xf4240",
       "gateType": 3,
       "name": "USDC",
-      "symbol": "USDC"
+      "symbol": "USDC",
+      "image": null
     }
   ]
 }

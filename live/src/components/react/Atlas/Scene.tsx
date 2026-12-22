@@ -259,7 +259,33 @@ function BodyMesh({
   const [texture, setTexture] = useState<THREE.Texture | null>(null)
 
   useEffect(() => {
-    if (!body.image) return
+    if (!body.image) {
+      // No icon published by the contract: draw a monogram from the body's
+      // own name in its hue, so a live planet still carries an identity
+      // mark instead of a bare sphere. Generated locally, not fetched.
+      const canvas = document.createElement('canvas')
+      canvas.width = 256
+      canvas.height = 256
+      const ctx = canvas.getContext('2d')
+      if (!ctx) return
+      const [r, g, b] = body.hue.map((v) => Math.round(v * 255))
+      ctx.fillStyle = '#0b0e14'
+      ctx.fillRect(0, 0, 256, 256)
+      ctx.beginPath()
+      ctx.arc(128, 128, 92, 0, Math.PI * 2)
+      ctx.fillStyle = `rgba(${r},${g},${b},0.9)`
+      ctx.fill()
+      const initials = body.label.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join('')
+      ctx.fillStyle = '#0b0e14'
+      ctx.font = '700 92px Inter, sans-serif'
+      ctx.textAlign = 'center'
+      ctx.textBaseline = 'middle'
+      ctx.fillText(initials || '?', 128, 134)
+      const tex = new THREE.CanvasTexture(canvas)
+      tex.colorSpace = THREE.SRGBColorSpace
+      setTexture(tex)
+      return () => tex.dispose()
+    }
     let live = true
     const loader = new THREE.TextureLoader()
     loader.setCrossOrigin('anonymous')
@@ -279,7 +305,7 @@ function BodyMesh({
     return () => {
       live = false
     }
-  }, [body.image])
+  }, [body.image, body.label, body.hue])
 
   useEffect(() => () => texture?.dispose(), [texture])
 

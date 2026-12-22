@@ -388,6 +388,8 @@ export interface LiveGate {
   threshold: number | string | null
   name: string | null
   symbol: string | null
+  /** Icon resolved from the token contract at capture time, or null. */
+  image?: string | null
 }
 
 const CHAIN_NAME: Record<number, string> = {
@@ -457,7 +459,7 @@ export function buildLiveGateBodies(
       speed: 0.055 / Math.pow(LANE.Culture / LANE.Lore, 1.4),
       elevation: Math.sin(index * 1.7) * 1.15,
       hue: CONSTELLATION_HUE.Culture,
-      image: null,
+      image: g.image ?? null,
       detail: {
         heading: g.name ?? g.gate,
         rows,
