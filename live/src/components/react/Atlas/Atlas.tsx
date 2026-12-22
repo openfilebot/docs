@@ -356,6 +356,7 @@ export default function Atlas({ deployments, collectionQuotes, arkivGates }: Pro
         </div>
       )}
 
+      <div className="atlas-left-rail">
       {/* ── Axis control ──────────────────────────────────────────────────── */}
       <div className="atlas-axis-control glass">
         <div className="atlas-axis-tabs" role="group" aria-label="Measure">
@@ -380,7 +381,7 @@ export default function Atlas({ deployments, collectionQuotes, arkivGates }: Pro
       <aside className="atlas-index glass" aria-label="Bodies on the map">
         <header className="atlas-index-head">
           <span className="label label-seal">
-            Candidate gates
+            {arkivGates && arkivGates.length > 0 ? 'Live gates' : 'Candidate gates'}
           </span>
           <span className="label atlas-index-count">{visible.length}</span>
         </header>
@@ -446,6 +447,7 @@ export default function Atlas({ deployments, collectionQuotes, arkivGates }: Pro
           )}
         </ol>
       </aside>
+      </div>
 
       {/* ── Inspector ─────────────────────────────────────────────────────── */}
       {selected && (

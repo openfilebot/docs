@@ -68,12 +68,21 @@
 }
 
 /* ── Axis control (top left, under the masthead) ─────────────────────────── */
-.atlas-axis-control {
+/* Left rail: axis control and index stacked in normal flow, so the
+   index can never cover the axis copy no matter how tall it grows. */
+.atlas-left-rail {
   position: absolute;
   z-index: 20;
   top: calc(var(--chrome-h) + 1.25rem);
   left: var(--spacing-gutter);
   width: min(24rem, 34vw);
+  max-height: calc(100dvh - var(--chrome-h) - 6rem);
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 0.75rem;
+}
+
+.atlas-axis-control {
   padding: 1rem 1.125rem 1.125rem;
   display: grid;
   gap: 0.7rem;
@@ -155,14 +164,7 @@
 
 /* ── Index (left, below the axis control) ────────────────────────────────── */
 .atlas-index {
-  position: absolute;
-  z-index: 20;
-  top: calc(var(--chrome-h) + 15.5rem);
-  left: var(--spacing-gutter);
-  width: min(24rem, 34vw);
-  /* The reservation must clear the telemetry strip at the foot of the map,
-     whose labels grew when the tiny mono shout became readable text. */
-  max-height: calc(100dvh - var(--chrome-h) - 27rem);
+  min-height: 0;
   display: grid;
   grid-template-rows: auto auto auto minmax(0, 1fr);
   padding: 0.875rem 0 0;
@@ -639,8 +641,7 @@
    telemetry strip, holds at every width the panel is visible. */
 
 @media (max-width: 1180px) {
-  .atlas-axis-control,
-  .atlas-index {
+  .atlas-left-rail {
     width: min(20rem, 42vw);
   }
   .atlas-inspector {
