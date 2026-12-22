@@ -522,34 +522,20 @@ export default function Atlas({ deployments, collectionQuotes, arkivGates }: Pro
 
       {/* ── Telemetry strip ───────────────────────────────────────────────── */}
       <footer className="atlas-telemetry glass">
-        <div className="atlas-telemetry-networks">
-          {pulses.map((pulse) => (
-            <div className="atlas-telemetry-net" key={pulse.key} data-health={pulse.health}>
-              <span className="label atlas-telemetry-name">{pulse.label}</span>
-              <span className="atlas-telemetry-value">{pulse.value ?? '—'}</span>
-              <span className="atlas-telemetry-latency">{ms(pulse.latencyMs)}</span>
-            </div>
-          ))}
-        </div>
-
         <div className="atlas-telemetry-storage">
           <span className="label label-seal">
             Haven under proof · {network === 'devnet' ? 'Calibration' : 'Mainnet'}
           </span>
-          {/* Protocol reality, calculated here from the gate-tagged sets:
-              only data sets stamped source=haven (+ gate=<contract>) on
-              Filecoin Onchain Cloud count toward Haven's own storage. */}
+          {/* Haven protocol metrics only, calculated in the frontend from
+              the gate-tagged Filecoin sets (source=haven + gate=<contract>)
+              and the live Arkiv gate capture. Other networks' block heights
+              and Filecoin's network-wide totals are not Haven metrics, so
+              they are not reported here; the stations are still probed for
+              the answering count on the right. */}
           <span className="atlas-telemetry-figure">{bytesInline(havenBytes)}</span>
           <span className="atlas-telemetry-note">
             {integer(havenSets)} data sets tagged source=haven across {integer(havenGateCount)}{' '}
             gate contracts · {integer(arkivEntityCount)} entities posted on Arkiv
-          </span>
-          <span className="atlas-telemetry-note">
-            Network context, not Haven's: {bytesInline(Number(storage.totalBytes))} on all
-            Filecoin Warm Storage · {integer(storage.liveDataSets)} sets ·{' '}
-            {storage.providerCount} providers ·{' '}
-            {formatUnits(storage.usdfcEscrowed, storage.usdfcDecimals)} {storage.usdfcSymbol}{' '}
-            escrowed · {storage.chainLabel} block {integer(Number(storage.blockNumber))}
           </span>
         </div>
 
