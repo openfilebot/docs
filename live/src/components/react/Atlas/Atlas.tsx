@@ -86,6 +86,25 @@ export default function Atlas({ deployments, collectionQuotes, arkivGates }: Pro
      so the only channel between them is the document event. */
   const [network, setNetwork] = useState<Network>('devnet')
 
+  // Rabdi mainnet target: one year out (22 Dec 2027, UTC). A stated
+  // target date, not a measured one — the label says "target" so nobody
+  // reads it as a chain-reported launch.
+  const [nowMs, setNowMs] = useState(() => Date.now())
+  useEffect(() => {
+    const id = setInterval(() => setNowMs(Date.now()), 1000)
+    return () => clearInterval(id)
+  }, [])
+  const rabdiMainnetAt = Date.UTC(2027, 11, 22)
+  const countdown = (() => {
+    const diff = Math.max(0, rabdiMainnetAt - nowMs)
+    const d = Math.floor(diff / 86_400_000)
+    const h = Math.floor((diff % 86_400_000) / 3_600_000)
+    const m = Math.floor((diff % 3_600_000) / 60_000)
+    const s = Math.floor((diff % 60_000) / 1000)
+    const pad = (n: number) => String(n).padStart(2, '0')
+    return `${d}d ${pad(h)}:${pad(m)}:${pad(s)}`
+  })()
+
   useEffect(() => {
     setNetwork(currentNetwork())
     return onNetworkChange(setNetwork)
@@ -540,6 +559,7 @@ export default function Atlas({ deployments, collectionQuotes, arkivGates }: Pro
         </div>
 
         <div className="atlas-telemetry-state">
+          <span className="label">Rabdi mainnet target · {countdown}</span>
           <span className={`pip ${answering === 0 ? 'pip-idle' : ''}`} aria-hidden="true" />
           <span className="label">{answering}/{pulses.length} answering</span>
         </div>
