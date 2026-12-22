@@ -372,9 +372,9 @@ export function axisLabel(axis: Axis): { title: string; measure: string; note: s
         note: 'Supply from the contract, price from the market. Infrastructure assets are excluded — their price has no bearing on whether an archive holds.',
       }
     : {
-        title: 'Storage',
-        measure: 'The same sixteen communities, sized by the bytes their uploaders have pinned under proof',
-        note: `The demand side, read from the Filecoin pin contracts on FEVM — what a community has stored, not what a provider holds. ${ATTRIBUTION_CAVEAT}`,
+        title: 'Storage on Filecoin',
+        measure: 'Communities sized by the bytes pinned under proof for them on Filecoin Onchain Cloud',
+        note: `Read live from the Filecoin Warm Storage contracts on FEVM: data sets stamped with each community's gate contract, leaf by leaf — what a community has stored, not what a provider holds. ${ATTRIBUTION_CAVEAT}`,
       }
 }
 
