@@ -589,6 +589,24 @@ function Starfield({ count = 900 }: { count?: number }) {
 
   useEffect(() => () => geometry.dispose(), [geometry])
 
+  // WebGL points are squares without a sprite; a soft radial disc makes
+  // them read as stars instead of stray pixels.
+  const sprite = useMemo(() => {
+    const canvas = document.createElement('canvas')
+    canvas.width = 64
+    canvas.height = 64
+    const ctx = canvas.getContext('2d')!
+    const grad = ctx.createRadialGradient(32, 32, 0, 32, 32, 32)
+    grad.addColorStop(0, 'rgba(255,255,255,1)')
+    grad.addColorStop(0.4, 'rgba(255,255,255,0.6)')
+    grad.addColorStop(1, 'rgba(255,255,255,0)')
+    ctx.fillStyle = grad
+    ctx.fillRect(0, 0, 64, 64)
+    const tex = new THREE.CanvasTexture(canvas)
+    return tex
+  }, [])
+  useEffect(() => () => sprite.dispose(), [sprite])
+
   const points = useRef<THREE.Points>(null)
   useFrame(({ clock }) => {
     if (points.current) points.current.rotation.y = clock.elapsedTime * 0.004
@@ -596,7 +614,7 @@ function Starfield({ count = 900 }: { count?: number }) {
 
   return (
     <points ref={points} geometry={geometry} raycast={NO_PICK}>
-      <pointsMaterial size={0.62} color="#8fa4c8" transparent opacity={0.5} sizeAttenuation />
+      <pointsMaterial size={0.9} map={sprite} color="#8fa4c8" transparent opacity={0.55} sizeAttenuation depthWrite={false} alphaTest={0.01} />
     </points>
   )
 }
