@@ -296,6 +296,29 @@
   color: var(--fg-3);
 }
 
+.atlas-list-satellite {
+  padding-left: 1.85rem;
+  padding-block: 0.4rem;
+  background-color: color-mix(in oklab, #94a9c4 4%, transparent);
+}
+
+.atlas-list-bot-tag {
+  color: #94a9c4;
+}
+
+.atlas-list-bot-badge {
+  display: inline-block;
+  margin-left: 0.45rem;
+  padding: 0.08rem 0.35rem;
+  font-family: var(--font-ledger);
+  font-size: var(--text-nano);
+  letter-spacing: 0.06em;
+  color: #b7c7dc;
+  border: 1px solid rgba(154, 176, 204, 0.38);
+  border-radius: 4px;
+  vertical-align: middle;
+}
+
 /* ── Inspector (right) ───────────────────────────────────────────────────── */
 .atlas-inspector {
   position: absolute;
@@ -734,4 +757,75 @@
 
 .atlas-acquire:hover {
   color: var(--fg-0);
+}
+
+.atlas-links {
+  display: grid;
+  gap: 0.35rem;
+  justify-items: start;
+}
+
+.atlas-parent-jump {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid rgba(154, 176, 204, 0.35);
+  background-color: rgba(148, 169, 196, 0.08);
+  text-align: left;
+  transition: border-color 180ms ease, background-color 180ms ease;
+}
+
+.atlas-parent-jump:hover {
+  border-color: var(--seal);
+  background-color: color-mix(in oklab, var(--seal) 10%, transparent);
+}
+
+.atlas-parent-jump-name {
+  font-size: var(--text-small);
+  color: var(--seal);
+}
+
+.atlas-satellites {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.75rem 0.875rem;
+  border: 1px solid rgba(154, 176, 204, 0.32);
+  background-color: rgba(148, 169, 196, 0.07);
+}
+
+.atlas-satellites-list {
+  list-style: none;
+  display: grid;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+}
+
+.atlas-satellite-btn {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.35rem 0.45rem;
+  text-align: left;
+  transition: background-color 180ms ease;
+}
+
+.atlas-satellite-btn:hover {
+  background-color: color-mix(in oklab, var(--seal) 12%, transparent);
+}
+
+.atlas-satellite-name {
+  font-size: var(--text-small);
+  color: var(--fg);
+}
+
+.atlas-satellite-token {
+  font-family: var(--font-ledger);
+  font-size: var(--text-nano);
+  color: #9bb0c9;
+  margin-left: 0.25rem;
 }

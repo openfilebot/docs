@@ -8,13 +8,10 @@
     "dev": "astro dev",
     "start": "astro dev",
     "build": "astro build",
-    "build:fresh": "node scripts/capture.mjs && astro build",
     "preview": "astro preview --port 4321",
     "check": "astro check",
     "sync": "astro sync",
-    "capture": "node scripts/capture.mjs",
-    "capture:storage": "node scripts/capture.mjs --storage",
-    "capture:market": "node scripts/capture.mjs --market",
+    "test": "node --test scripts/test-agents.mjs",
     "audit:contrast": "node scripts/audit-contrast.mjs"
   },
   "dependencies": {

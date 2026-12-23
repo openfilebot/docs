@@ -24,10 +24,19 @@
  * archive holds, so the map reports only their operational state.
  */
 
-import { CHAINS, GATES, type GateSpec } from './chains.ts'
+import { CHAINS, ERC8004, GATES, type GateSpec } from './chains.ts'
 import type { GateFacts } from './live.ts'
 import type { MarketQuote } from './market.ts'
-import { attributeByGate, ATTRIBUTION_CAVEAT, type DaoStorageRecord, type UploaderRecord } from './attribution.ts'
+import {
+  AGENT_ATTRIBUTION_CAVEAT,
+  ATTRIBUTION_CAVEAT,
+  agentsByGate,
+  attributeByGate,
+  type AgentRecord,
+  type DaoStorageRecord,
+  type GateAgentSatellite,
+  type UploaderRecord,
+} from './attribution.ts'
 import { acquireLink, thresholdLink } from './threshold.ts'
 
 export type Axis = 'capitalisation' | 'storage'
@@ -49,12 +58,22 @@ export const STATION_RADIUS = 33
 
 export interface Body {
   id: string
-  kind: 'dao' | 'uploader'
+  kind: 'dao' | 'uploader' | 'robot'
+  /** Lowercase 0x gate contract address for DAO planets and robot satellites. */
+  gate?: string
+  /** Parent DAO `Body.id` when `kind === 'robot'`. */
+  parentId?: string
+  /** Parent DAO hue used as an accent on neutral steel robot satellites. */
+  accentHue?: [number, number, number]
+  /** Explicit orbital inclination (radians) when overriding phase-derived tilt. */
+  inclination?: number
+  /** Secondary plane roll (radians) so co-orbiting satellites separate in 3D. */
+  roll?: number
   label: string
   sublabel: string
-  /** Radius in scene units, derived from the active axis. */
+  /** Radius in scene units, derived from the active axis (or pinned bytes for robots). */
   radius: number
-  /** Orbital lane radius. */
+  /** Orbital lane radius (around the centre for planets, around parent for robots). */
   orbit: number
   /** Angle at t=0, radians. */
   phase: number
@@ -72,10 +91,19 @@ export interface Body {
 
 export interface BodyDetail {
   heading: string
+  /** Optional eyebrow label shown above heading (overrides constellation badge). */
+  eyebrow?: string
   /** Ordered rows of label / value / provenance. */
   rows: Array<{ label: string; value: string; note?: string; mono?: boolean }>
   premise?: string
   explorer?: string
+  explorerLabel?: string
+  /** Additional outbound verification links (e.g. resolved ERC-8004 agent card). */
+  links?: Array<{ label: string; href: string }>
+  /** Parent planet link shown when inspecting a robot satellite. */
+  parent?: { id: string; label: string }
+  /** Orbiting ERC-8004 agent satellites shown when inspecting a DAO planet. */
+  satellites?: Array<{ id: string; label: string; tokenId: string; bytesLabel: string }>
   constellation?: Constellation
   /** Fields that require the metadata index and are therefore unavailable. */
   pending?: string[]
@@ -94,6 +122,9 @@ const CONSTELLATION_HUE: Record<Constellation, [number, number, number]> = {
   Culture: [0.0, 0.9, 1.0],
   Governance: [0.47, 0.86, 0.0],
 }
+
+/** Neutral machined steel hue for ERC-8004 agent robots (built, not grown). */
+export const ROBOT_STEEL_HUE: [number, number, number] = [0.58, 0.66, 0.76]
 
 /* ── Scaling ────────────────────────────────────────────────────────────────
    Radius is proportional to the cube root of the measure, so a sphere's VOLUME
@@ -150,8 +181,183 @@ export interface DaoInput {
   uploaders: UploaderRecord[]
   /** Per-gate storage aggregates from Haven-tagged data sets. */
   daos?: DaoStorageRecord[]
+  /** Cross-referenced ERC-8004 agents with Haven-tagged uploads. */
+  agents?: AgentRecord[]
   /** Which measure sets the size of every body. */
   axis: Axis
+}
+
+function agentAttributionRow(
+  totalBytes: number,
+  totalUploaders: number,
+  sats: GateAgentSatellite[],
+): BodyDetail['rows'][number] {
+  const agentBytes = sats.reduce((sum, s) => sum + s.bytes, 0)
+  if (sats.length === 0) {
+    return {
+      label: 'ERC-8004 agents',
+      value: `0 registered · ${totalUploaders} unregistered ${totalUploaders === 1 ? 'payer' : 'payers'} (${formatBytes(totalBytes)})`,
+      note: 'All pinned bytes under this gate were paid by wallets without an ERC-8004 registration; counted in the DAO total with no robot.',
+    }
+  }
+  const unregBytes = Math.max(0, totalBytes - agentBytes)
+  const unregPayers = Math.max(0, totalUploaders - sats.length)
+  const unregPart =
+    unregPayers > 0 || unregBytes > 0
+      ? ` · ${unregPayers} unregistered ${unregPayers === 1 ? 'payer' : 'payers'} (${formatBytes(unregBytes)})`
+      : ' · 0 unregistered payers'
+  return {
+    label: 'ERC-8004 agents',
+    value: `${sats.length} ${sats.length === 1 ? 'robot' : 'robots'} (${formatBytes(agentBytes)})${unregPart}`,
+    note: `Breakdown of this community's pinned figure, not an addition to it. ${AGENT_ATTRIBUTION_CAVEAT}`,
+  }
+}
+
+/**
+ * Build robot satellite bodies for every DAO planet whose gate has uploads
+ * paid by a registered ERC-8004 agent wallet.
+ *
+ * Sizing uses the same cube-root volumetric rule as planets: radius tracks
+ * `cbrt(bytes)` so volume is proportional to bytes pinned for that DAO.
+ */
+export function buildRobotBodies(
+  planets: Body[],
+  satellitesByGate: Map<string, GateAgentSatellite[]>,
+  maxDaoBytes: number,
+): Body[] {
+  const allSats = [...satellitesByGate.values()].flat()
+  if (allSats.length === 0) return []
+  const referenceMax = Math.max(1, maxDaoBytes, ...allSats.map((s) => s.bytes))
+  const robots: Body[] = []
+
+  for (const planet of planets) {
+    if (planet.kind !== 'dao' || !planet.gate) continue
+    const gate = planet.gate.toLowerCase()
+    const sats = satellitesByGate.get(gate)
+    if (!sats || sats.length === 0) continue
+
+    const daoAgentBytes = sats.reduce((sum, s) => sum + s.bytes, 0)
+    const planetRefs: NonNullable<BodyDetail['satellites']> = []
+
+    sats.forEach((sat, slot) => {
+      const id = `robot:${gate}:${sat.tokenId}`
+      const label = sat.name ?? `Agent #${sat.tokenId}`
+      const bytesLabel = formatBytes(sat.bytes)
+      const radius = volumetric(sat.bytes, referenceMax, 0.17, 0.3)
+      // Orbit clears the planet's surface, atmosphere, and pick target on both axes.
+      const orbit = Math.max(planet.radius + 1.45, 2.25) + slot * 0.55
+      const tokenSeed = (() => {
+        try {
+          return Number(BigInt(sat.tokenId) % 97n) * 0.064
+        } catch {
+          return slot * 0.9
+        }
+      })()
+
+      const rows: BodyDetail['rows'] = [
+        {
+          label: 'ERC-8004 token',
+          value: `#${sat.tokenId}`,
+          mono: true,
+          note: `Identity Registry ${ERC8004.identityRegistry} on ${ERC8004.chainName}`,
+        },
+        {
+          label: 'Owner wallet',
+          value: sat.owner,
+          mono: true,
+          note: "Uploads paid for by this agent's registered wallet",
+        },
+        {
+          label: `Pinned for ${planet.label}`,
+          value: bytesLabel,
+          note: 'Breakdown of this community’s pinned storage — never added to Haven totals',
+        },
+        {
+          label: 'Data sets',
+          value: sat.dataSets.toLocaleString('en-US'),
+          note: `Live Filecoin sets tagged source=haven and gate=${gate} where payer matches ownerOf(#${sat.tokenId})`,
+        },
+      ]
+
+      if (sat.tokenURI) {
+        rows.push({
+          label: 'Agent card URI',
+          value: sat.tokenURI,
+          mono: true,
+          note: sat.supportedTrust.length > 0
+            ? `Trust models: ${sat.supportedTrust.join(', ')}`
+            : 'Read from tokenURI(tokenId) on the ERC-8004 Identity Registry',
+        })
+      }
+
+      if (sat.capabilities.length > 0 || sat.endpoints.length > 0) {
+        const capValue =
+          sat.capabilities.length > 0
+            ? sat.capabilities.join(' · ')
+            : sat.endpoints.map((e) => e.name).join(' · ')
+        const endpointSummary = sat.endpoints
+          .map((e) => (e.version ? `${e.name} v${e.version}` : e.name))
+          .join(', ')
+        rows.push({
+          label: 'Card capabilities',
+          value: capValue,
+          mono: sat.capabilities.length > 0,
+          note: endpointSummary ? `Endpoints: ${endpointSummary}` : 'Resolved from tokenURI card',
+        })
+      }
+
+      rows.push({
+        label: 'Attribution boundary',
+        value: 'Paying wallet × mutable registry',
+        note: AGENT_ATTRIBUTION_CAVEAT,
+      })
+
+      const links: NonNullable<BodyDetail['links']> = []
+      if (sat.cardUrl) {
+        links.push({ label: 'Inspect resolved agent card', href: sat.cardUrl })
+      }
+      links.push({ label: 'Owner wallet on Sepolia', href: ERC8004.addressExplorer(sat.owner) })
+
+      planetRefs.push({ id, label, tokenId: sat.tokenId, bytesLabel })
+
+      robots.push({
+        id,
+        kind: 'robot',
+        gate,
+        parentId: planet.id,
+        accentHue: planet.hue,
+        inclination: 0.46 + (slot % 2 === 0 ? 1 : -1) * 0.12,
+        roll: slot * 0.62 - 0.22,
+        label,
+        sublabel: bytesLabel,
+        radius,
+        orbit,
+        phase: (slot / Math.max(1, sats.length)) * Math.PI * 2 + 0.85 + tokenSeed,
+        // Strictly slower than the parent planet's own orbital lane.
+        speed: planet.speed * (0.68 / (1 + slot * 0.18)),
+        elevation: 0,
+        hue: ROBOT_STEEL_HUE,
+        image: null,
+        detail: {
+          heading: label,
+          eyebrow: `ERC-8004 Agent · #${sat.tokenId}`,
+          rows,
+          premise:
+            sat.description ??
+            `Registered ERC-8004 agent orbiting ${planet.label}. On-chain Filecoin Warm Storage payer records match this agent's owner wallet (${daoAgentBytes > 0 ? bytesLabel : '0 B'}).`,
+          explorer: ERC8004.tokenExplorer(sat.tokenId),
+          explorerLabel: `Verify ERC-8004 token #${sat.tokenId}`,
+          links,
+          parent: { id: planet.id, label: planet.label },
+          constellation: planet.detail.constellation,
+        },
+      })
+    })
+
+    planet.detail.satellites = planetRefs
+  }
+
+  return robots
 }
 
 /**
@@ -167,11 +373,12 @@ export interface DaoInput {
  * not publish the archive, so sizing anything by provider would answer a question
  * about Filecoin rather than about the communities Haven serves.
  */
-export function buildDaoBodies({ facts, quotes, uploaders, daos, axis }: DaoInput): Body[] {
+export function buildDaoBodies({ facts, quotes, uploaders: _uploaders, daos, agents, axis }: DaoInput): Body[] {
   const caps = GATES.map((gate) => quotes.get(gate.slug)?.marketCapUsd ?? 0)
   const maxCap = Math.max(1, ...caps)
 
   const storage = attributeByGate(daos ?? [])
+  const satellitesByGate = agentsByGate(agents)
   const maxBytes = Math.max(1, ...GATES.map((gate) => storage.get(gate.slug)?.bytes ?? 0))
 
   // Distribute each constellation's members evenly around their own lane so no
@@ -182,7 +389,7 @@ export function buildDaoBodies({ facts, quotes, uploaders, daos, axis }: DaoInpu
   }
   const laneCursor = new Map<Constellation, number>()
 
-  return GATES.map((gate) => {
+  const planets: Body[] = GATES.map((gate) => {
     const fact = facts.get(gate.slug)
     const quote = quotes.get(gate.slug)
     const cap = quote?.marketCapUsd ?? null
@@ -223,6 +430,8 @@ export function buildDaoBodies({ facts, quotes, uploaders, daos, axis }: DaoInpu
 
     // ── The storage side ──
     const held = storage.get(gate.slug)
+    const gateLower = gate.address.toLowerCase()
+    const sats = satellitesByGate.get(gateLower) ?? []
     if (held) {
       rows.push({
         label: 'Pinned under proof',
@@ -236,6 +445,7 @@ export function buildDaoBodies({ facts, quotes, uploaders, daos, axis }: DaoInpu
         value: held.dataSets.toLocaleString('en-US'),
         note: 'Live and proven on Filecoin',
       })
+      rows.push(agentAttributionRow(held.bytes, held.uploaders, sats))
       rows.push({
         label: 'Provider relationships',
         value: held.providers.toLocaleString('en-US'),
@@ -252,6 +462,7 @@ export function buildDaoBodies({ facts, quotes, uploaders, daos, axis }: DaoInpu
     return {
       id: gate.slug,
       kind: 'dao' as const,
+      gate: gateLower,
       label: humanise(fact?.name ?? gate.slug),
       sublabel:
         axis === 'capitalisation' ? formatUsd(cap) : held ? formatBytes(held.bytes) : '—',
@@ -282,6 +493,8 @@ export function buildDaoBodies({ facts, quotes, uploaders, daos, axis }: DaoInpu
       },
     }
   }).sort((a, b) => b.radius - a.radius)
+  const robots = buildRobotBodies(planets, satellitesByGate, maxBytes)
+  return [...planets, ...robots]
 }
 
 /* ── Provider bodies ────────────────────────────────────────────────────── */
@@ -365,18 +578,22 @@ export const STATIONS: readonly Station[] = [
  * system; each orbit is tipped a little out of the plane.
  */
 export function inclinationOf(body: Body): number {
-  return Math.sin(body.phase * 2.7) * 0.3
+  return body.inclination ?? Math.sin(body.phase * 2.7) * 0.3
 }
 
 /** Position at an absolute orbital angle, on the body's inclined plane. */
 export function positionAtAngle(body: Body, angle: number): [number, number, number] {
   const incl = inclinationOf(body)
-  const x = Math.cos(angle) * body.orbit
+  const roll = body.roll ?? 0
+  const xFlat = Math.cos(angle) * body.orbit
   const zFlat = Math.sin(angle) * body.orbit
   // Rotate the flat circle around the X axis by the inclination.
-  const y = -zFlat * Math.sin(incl) + body.elevation * Math.cos(incl)
-  const z = zFlat * Math.cos(incl) + body.elevation * Math.sin(incl)
-  return [x, y, z]
+  const y1 = -zFlat * Math.sin(incl) + body.elevation * Math.cos(incl)
+  const z1 = zFlat * Math.cos(incl) + body.elevation * Math.sin(incl)
+  if (roll === 0) return [xFlat, y1, z1]
+  const x = xFlat * Math.cos(roll) - y1 * Math.sin(roll)
+  const y = xFlat * Math.sin(roll) + y1 * Math.cos(roll)
+  return [x, y, z1]
 }
 
 export function positionAt(body: Body, t: number): [number, number, number] {
@@ -423,7 +640,7 @@ const CHAIN_EXPLORER: Record<number, string> = {
 
 /**
  * The map's real population: contracts actually posting Haven entities on
- * Arkiv right now (captured by scripts/capture.mjs --arkiv). Storage sizing
+ * Arkiv right now (lazy-loaded in the browser by src/lib/arkiv-live.ts). Storage sizing
  * joins the Filecoin per-gate aggregates by contract address; the
  * capitalisation axis sizes by entities posted, since a testnet gate token
  * has no market to capitalise — the panel says so.
@@ -432,8 +649,11 @@ export function buildLiveGateBodies(
   liveGates: LiveGate[],
   daos: DaoStorageRecord[] | undefined,
   axis: Axis,
+  agents?: AgentRecord[],
+  quotes?: Map<string, MarketQuote>,
 ): Body[] {
   const storageByGate = new Map((daos ?? []).map((d) => [d.gate.toLowerCase(), d]))
+  const satellitesByGate = agentsByGate(agents)
   // Union: a gate with Haven-tagged Filecoin sets but no Arkiv entities yet
   // is still part of the protocol's storage reality, so it gets a body too.
   const known = new Set(liveGates.map((g) => g.gate.toLowerCase()))
@@ -441,22 +661,32 @@ export function buildLiveGateBodies(
     .filter((d) => !known.has(d.gate.toLowerCase()))
     .map((d) => {
       const sample = GATES.find((g) => g.address.toLowerCase() === d.gate.toLowerCase())
+      const quote = sample ? quotes?.get(sample.slug) : undefined
       return {
         gate: d.gate.toLowerCase(),
-        chain: 0,
+        chain: sample ? CHAINS[sample.chain].id : 0,
         entities: 0,
         groups: {},
         threshold: sample?.threshold ?? null,
-        name: sample ? humanise(sample.slug.replace(/-/g, ' ')) : null,
+        name: sample
+          ? sample.slug
+              .split('-')
+              .map((w) => (w ? w[0]!.toUpperCase() + w.slice(1) : ''))
+              .join(' ')
+          : null,
         symbol: null,
+        image: quote?.image ?? null,
+        marketCapUsd: quote?.marketCapUsd ?? null,
       }
     })
   liveGates = [...liveGates, ...filecoinOnly]
   const maxBytes = Math.max(1, ...liveGates.map((g) => Number(storageByGate.get(g.gate.toLowerCase())?.bytes ?? 0)))
   const maxCap = Math.max(1, ...liveGates.map((g) => g.marketCapUsd ?? 0))
   const LIVE_LANES = [LANE.Lore, LANE.Art, LANE.Culture, LANE.Governance]
-  return liveGates.map((g, index) => {
-    const held = storageByGate.get(g.gate.toLowerCase())
+  const planets: Body[] = liveGates.map((g, index) => {
+    const gateLower = g.gate.toLowerCase()
+    const held = storageByGate.get(gateLower)
+    const sats = satellitesByGate.get(gateLower) ?? []
     const orbit = LIVE_LANES[index % LIVE_LANES.length]!
     const groupLabel = (k: string) =>
       k.includes('.video') ? 'videos' : k.includes('.audio') ? 'audio files' : k.includes('.file') ? 'files' : k
@@ -470,9 +700,13 @@ export function buildLiveGateBodies(
         ? { label: 'Pinned under proof', value: formatBytes(Number(held.bytes)), note: `Across ${held.dataSets} stored ${held.dataSets === 1 ? 'data set' : 'data sets'} on Filecoin, each marked with this contract as its community tag` }
         : { label: 'Pinned under proof', value: '—', note: 'Nothing stored under this contract on Filecoin yet' },
     ]
+    if (held) {
+      rows.push(agentAttributionRow(Number(held.bytes), held.uploaders, sats))
+    }
     return {
       id: g.gate,
       kind: 'dao' as const,
+      gate: gateLower,
       label: g.name ?? g.gate.slice(0, 10) + '…',
       sublabel: axis === 'storage' ? (held ? formatBytes(Number(held.bytes)) : '—') : formatUsd(g.marketCapUsd ?? 0),
       radius: axis === 'storage'
@@ -491,4 +725,6 @@ export function buildLiveGateBodies(
       },
     }
   }).sort((a, b) => b.radius - a.radius)
+  const robots = buildRobotBodies(planets, satellitesByGate, maxBytes)
+  return [...planets, ...robots]
 }

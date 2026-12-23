@@ -49,12 +49,14 @@ const DRAG_SLOP = 6
 function Rig({
   positions,
   selectedId,
+  focusDistance,
   interacting,
   onInteract,
 }: {
   /** Live positions, written every frame by each body. */
   positions: React.RefObject<Map<string, THREE.Vector3>>
   selectedId: string | null
+  focusDistance: number
   interacting: boolean
   onInteract: (v: boolean) => void
 }) {
@@ -71,7 +73,7 @@ function Rig({
     c.zoomSpeed = 0.62
     c.panSpeed = 0.5
     c.enablePan = true
-    c.minDistance = 8
+    c.minDistance = 4.5
     c.maxDistance = 130
     c.minPolarAngle = 0.18
     c.maxPolarAngle = Math.PI - 0.18
@@ -103,7 +105,7 @@ function Rig({
     const live = selectedId ? positions.current?.get(selectedId) : null
     if (live) {
       target.current.copy(live)
-      desiredDistance.current = 20
+      desiredDistance.current = focusDistance
     } else {
       target.current.set(0, 0, 0)
       desiredDistance.current = 52
@@ -346,18 +348,17 @@ function BodyMesh({
     }
   })
 
-  // The pick target is deliberately larger than the body it selects.
-  //
-  // Radius tracks the cube root of the measure, so the smallest community is
-  // roughly a tenth the radius of the largest — a couple of pixels at default
-  // zoom. Asking a reader to hit that is asking them to give up. An invisible
-  // sphere carries every pointer handler instead, so a near miss still counts.
-  const pick = Math.max(body.radius * 2.1, 1.45)
+  // The pick target is deliberately larger than small bodies so a near miss
+  // still selects, while bounded to a fixed margin on large planets so it never
+  // shields orbiting robot satellites from pointer events.
+  const pick = Math.max(body.radius + 0.55, 1.25)
 
   return (
     <group ref={group}>
+      {/* Transparent material rather than visible={false}: Three.js skips
+          invisible objects during raycasting, which would defeat the larger
+          hit target on small bodies. */}
       <mesh
-        visible={false}
         onPointerOver={(event: ThreeEvent<PointerEvent>) => {
           event.stopPropagation()
           onHover(body, { x: event.nativeEvent.clientX, y: event.nativeEvent.clientY })
@@ -376,9 +377,10 @@ function BodyMesh({
         }}
       >
         <sphereGeometry args={[pick, 16, 16]} />
+        <meshBasicMaterial transparent opacity={0} depthWrite={false} colorWrite={false} />
       </mesh>
 
-      <mesh ref={core}>
+      <mesh ref={core} raycast={NO_PICK}>
         <sphereGeometry args={[body.radius, 42, 42]} />
         {texture ? (
           // A community's own image, mapped onto the body. Kept bright and low
@@ -456,6 +458,251 @@ function BodyMesh({
           <meshBasicMaterial color="#ff8a5c" toneMapped={false} />
         </mesh>
       )}
+    </group>
+  )
+}
+
+/* ────────────────────────────────────────────────────────────────────────────
+   AGENT ROBOTS (ERC-8004 SATELLITES)
+   Small machined polyhedra orbiting the DAO planet whose gate they pinned
+   storage under. Neutral brushed steel with the parent DAO's hue as a collar
+   accent — built, not grown, matching the visual grammar of Stations.
+   ──────────────────────────────────────────────────────────────────────────── */
+function RobotSatellite({
+  parent,
+  robot,
+  selected,
+  hovered,
+  parentActive,
+  dimmed,
+  onHover,
+  onSelect,
+  onPosition,
+}: {
+  parent: Body
+  robot: Body
+  selected: boolean
+  hovered: boolean
+  parentActive: boolean
+  dimmed: boolean
+  onHover: (body: Body | null, client: { x: number; y: number } | null) => void
+  onSelect: (body: Body) => void
+  onPosition: (id: string, position: THREE.Vector3) => void
+}) {
+  const satGroup = useRef<THREE.Group>(null)
+  const hull = useRef<THREE.Mesh>(null)
+  const scale = useRef(0.001)
+  const worldScratch = useMemo(() => new THREE.Vector3(), [])
+
+  const steelColor = useMemo(
+    () => new THREE.Color(robot.hue[0], robot.hue[1], robot.hue[2]),
+    [robot.hue],
+  )
+  const accentSource = robot.accentHue ?? parent.hue
+  const accentColor = useMemo(
+    () => new THREE.Color(accentSource[0], accentSource[1], accentSource[2]),
+    [accentSource],
+  )
+
+  // Inclined ring around the parent planet.
+  const orbitRing = useMemo(() => {
+    const pts: THREE.Vector3[] = []
+    for (let i = 0; i <= 96; i += 1) {
+      const [x, y, z] = positionAtAngle(robot, (i / 96) * Math.PI * 2)
+      pts.push(new THREE.Vector3(x, y, z))
+    }
+    const line = new THREE.Line(
+      new THREE.BufferGeometry().setFromPoints(pts),
+      new THREE.LineBasicMaterial({
+        color: steelColor,
+        transparent: true,
+        opacity: 0.16,
+      }),
+    )
+    line.raycast = NO_PICK
+    return line
+  }, [robot, steelColor])
+
+  // Short trailing arc in the parent DAO's hue so the slower orbital motion reads at a glance.
+  const trailLine = useMemo(() => {
+    const line = new THREE.Line(
+      new THREE.BufferGeometry(),
+      new THREE.LineBasicMaterial({
+        color: accentColor,
+        transparent: true,
+        opacity: 0.48,
+      }),
+    )
+    line.raycast = NO_PICK
+    return line
+  }, [accentColor])
+
+  useEffect(
+    () => () => {
+      orbitRing.geometry.dispose()
+      ;(orbitRing.material as THREE.Material).dispose()
+      trailLine.geometry.dispose()
+      ;(trailLine.material as THREE.Material).dispose()
+    },
+    [orbitRing, trailLine],
+  )
+
+  useFrame(({ clock }, delta) => {
+    const t = clock.elapsedTime
+    const [px, py, pz] = positionAt(parent, t)
+    const head = robot.phase + t * robot.speed
+    const [lx, ly, lz] = positionAtAngle(robot, head)
+
+    if (satGroup.current) {
+      satGroup.current.position.set(lx, ly, lz)
+    }
+    worldScratch.set(px + lx, py + ly, pz + lz)
+    onPosition(robot.id, worldScratch)
+
+    if (hull.current) {
+      hull.current.rotation.y = t * 0.28 + robot.phase
+      hull.current.rotation.x = Math.sin(t * 0.19 + robot.phase) * 0.22
+    }
+
+    const pts: THREE.Vector3[] = []
+    for (let s = 0; s <= 18; s += 1) {
+      const [tx, ty, tz] = positionAtAngle(robot, head - (s / 18) * 0.72)
+      pts.push(new THREE.Vector3(tx, ty, tz))
+    }
+    trailLine.geometry.setFromPoints(pts)
+
+    const ringMat = orbitRing.material as THREE.LineBasicMaterial
+    ringMat.opacity = dimmed ? 0.04 : selected || hovered || parentActive ? 0.3 : 0.15
+    const trailMat = trailLine.material as THREE.LineBasicMaterial
+    trailMat.opacity = dimmed ? 0.08 : selected || hovered ? 0.78 : 0.46
+
+    const targetScale = dimmed ? 0.45 : selected || hovered ? 1.24 : 1
+    const k = Math.pow(2, -delta / 0.16)
+    scale.current = targetScale + (scale.current - targetScale) * k
+    if (satGroup.current) satGroup.current.scale.setScalar(scale.current)
+  })
+
+  const pick = Math.max(robot.radius + 0.38, 0.68)
+
+  return (
+    <group>
+      <primitive object={orbitRing} />
+      <primitive object={trailLine} />
+      <group ref={satGroup}>
+        {/* Raycastable hit sphere (`colorWrite={false}` instead of `visible={false}`
+            so Three.js raycaster always tests the full satellite pick radius). */}
+        <mesh
+          onPointerOver={(event: ThreeEvent<PointerEvent>) => {
+            event.stopPropagation()
+            onHover(robot, { x: event.nativeEvent.clientX, y: event.nativeEvent.clientY })
+          }}
+          onPointerMove={(event: ThreeEvent<PointerEvent>) => {
+            event.stopPropagation()
+            onHover(robot, { x: event.nativeEvent.clientX, y: event.nativeEvent.clientY })
+          }}
+          onPointerOut={(event: ThreeEvent<PointerEvent>) => {
+            event.stopPropagation()
+            onHover(null, null)
+          }}
+          onClick={(event: ThreeEvent<MouseEvent>) => {
+            event.stopPropagation()
+            onSelect(robot)
+          }}
+        >
+          <sphereGeometry args={[pick, 14, 14]} />
+          <meshBasicMaterial transparent opacity={0} depthWrite={false} colorWrite={false} />
+        </mesh>
+
+        {/* Faceted steel octahedron — reads as built hardware rather than a planet. */}
+        <mesh ref={hull} raycast={NO_PICK}>
+          <octahedronGeometry args={[robot.radius, 0]} />
+          <meshStandardMaterial
+            color="#3a4759"
+            emissive={steelColor}
+            emissiveIntensity={selected || hovered ? 0.44 : 0.14}
+            roughness={0.28}
+            metalness={0.86}
+          />
+        </mesh>
+
+        {/* DAO-hue transponder collar tying the neutral machine hull to its community. */}
+        <mesh rotation={[Math.PI / 2.35, 0.28, 0]} raycast={NO_PICK}>
+          <torusGeometry args={[robot.radius * 1.34, Math.max(0.013, robot.radius * 0.055), 6, 48]} />
+          <meshBasicMaterial
+            color={accentColor}
+            transparent
+            opacity={selected || hovered ? 0.96 : 0.74}
+            toneMapped={false}
+          />
+        </mesh>
+
+        {/* Subtle steel aura so small robots stay legible against the void. */}
+        <mesh scale={1.55} raycast={NO_PICK}>
+          <octahedronGeometry args={[robot.radius, 0]} />
+          <meshBasicMaterial
+            color={steelColor}
+            transparent
+            opacity={dimmed ? 0.02 : selected || hovered ? 0.22 : 0.09}
+            blending={THREE.AdditiveBlending}
+            side={THREE.BackSide}
+            depthWrite={false}
+          />
+        </mesh>
+
+        {selected && (
+          <mesh rotation={[Math.PI / 2, 0, 0]} raycast={NO_PICK}>
+            <torusGeometry args={[robot.radius * 2.05, 0.013, 6, 72]} />
+            <meshBasicMaterial color="#ff8a5c" toneMapped={false} />
+          </mesh>
+        )}
+      </group>
+    </group>
+  )
+}
+
+function SatelliteSystem({
+  parent,
+  robots,
+  selectedId,
+  hoveredId,
+  parentActive,
+  dimmed,
+  onHover,
+  onSelect,
+  onPosition,
+}: {
+  parent: Body
+  robots: Body[]
+  selectedId: string | null
+  hoveredId: string | null
+  parentActive: boolean
+  dimmed: boolean
+  onHover: (body: Body | null, client: { x: number; y: number } | null) => void
+  onSelect: (body: Body) => void
+  onPosition: (id: string, position: THREE.Vector3) => void
+}) {
+  const anchor = useRef<THREE.Group>(null)
+  useFrame(({ clock }) => {
+    if (!anchor.current) return
+    const [x, y, z] = positionAt(parent, clock.elapsedTime)
+    anchor.current.position.set(x, y, z)
+  })
+  return (
+    <group ref={anchor}>
+      {robots.map((robot) => (
+        <RobotSatellite
+          key={robot.id}
+          parent={parent}
+          robot={robot}
+          selected={selectedId === robot.id}
+          hovered={hoveredId === robot.id}
+          parentActive={parentActive}
+          dimmed={dimmed}
+          onHover={onHover}
+          onSelect={onSelect}
+          onPosition={onPosition}
+        />
+      ))}
     </group>
   )
 }
@@ -799,6 +1046,29 @@ export default function Scene({
   const intent = useRef<Intent>({ origin: null, moved: false })
 
 
+  const planets = useMemo(() => bodies.filter((b) => b.kind !== 'robot'), [bodies])
+  const robotsByParent = useMemo(() => {
+    const map = new Map<string, Body[]>()
+    for (const b of bodies) {
+      if (b.kind !== 'robot' || !b.parentId) continue
+      const list = map.get(b.parentId) ?? []
+      list.push(b)
+      map.set(b.parentId, list)
+    }
+    return map
+  }, [bodies])
+
+  const selectedBody = useMemo(
+    () => (selectedId ? bodies.find((b) => b.id === selectedId) ?? null : null),
+    [bodies, selectedId],
+  )
+  const activePlanetId = selectedBody
+    ? selectedBody.kind === 'robot'
+      ? selectedBody.parentId ?? null
+      : selectedBody.id
+    : null
+  const focusDistance = selectedBody?.kind === 'robot' ? 9.5 : 20
+
   const handleHover = (body: Body | null, client: { x: number; y: number } | null) => {
     setHoveredId(body?.id ?? null)
     onHover(body, client)
@@ -832,32 +1102,63 @@ export default function Scene({
       <directionalLight position={[-28, -14, -20]} intensity={0.88} color="#00e5ff" />
 
       <Starfield count={quality === 'high' ? 900 : 380} />
-      <Lanes bodies={bodies} />
-      <Trails bodies={bodies} positions={positions} />
+      <Lanes bodies={planets} />
+      <Trails bodies={planets} positions={positions} />
       <Void />
       <Stations operational={operational} />
       <PendingLattice visible={showLattice} />
 
-      {bodies.map((body) => (
-        <BodyMesh
-          key={`${axis}-${body.id}`}
-          body={body}
-          selected={selectedId === body.id}
-          hovered={hoveredId === body.id}
-          dimmed={
-            (filter !== null && body.detail.constellation !== filter) ||
-            (selectedId !== null && selectedId !== body.id)
-          }
-          onHover={handleHover}
-          onSelect={handleSelect}
-          onPosition={(id, position) => positions.current.set(id, position)}
-        />
-      ))}
+      {planets.map((body) => {
+        const planetDimmed =
+          (filter !== null && body.detail.constellation !== filter) ||
+          (activePlanetId !== null && activePlanetId !== body.id)
+        const planetRobots = robotsByParent.get(body.id) ?? []
+        return (
+          <group key={`${axis}-${body.id}`}>
+            <BodyMesh
+              body={body}
+              selected={selectedId === body.id}
+              hovered={hoveredId === body.id}
+              dimmed={planetDimmed}
+              onHover={handleHover}
+              onSelect={handleSelect}
+              onPosition={(id, position) => {
+                const cur = positions.current.get(id)
+                if (cur) cur.copy(position)
+                else positions.current.set(id, position.clone())
+              }}
+            />
+            {planetRobots.length > 0 && (
+              <SatelliteSystem
+                parent={body}
+                robots={planetRobots}
+                selectedId={selectedId}
+                hoveredId={hoveredId}
+                parentActive={activePlanetId === body.id || hoveredId === body.id}
+                dimmed={planetDimmed}
+                onHover={handleHover}
+                onSelect={handleSelect}
+                onPosition={(id, position) => {
+                  const cur = positions.current.get(id)
+                  if (cur) cur.copy(position)
+                  else positions.current.set(id, position.clone())
+                }}
+              />
+            )}
+          </group>
+        )
+      })}
 
       <PointerIntent intent={intent} />
       <Cursor over={hoveredId !== null} />
 
-      <Rig positions={positions} selectedId={selectedId} interacting={interacting} onInteract={setInteracting} />
+      <Rig
+        positions={positions}
+        selectedId={selectedId}
+        focusDistance={focusDistance}
+        interacting={interacting}
+        onInteract={setInteracting}
+      />
 
       {quality === 'high' && (
         <EffectComposer>

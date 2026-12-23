@@ -10,9 +10,18 @@ import {
   type Body,
   type Constellation,
 } from '../../../lib/atlas.ts'
+import type { AgentRecord, DaoStorageRecord, GatePayerRecord } from '../../../lib/attribution.ts'
 import { readGateFacts, pulseAll, pendingPulses, type ChainPulse, type GateFacts } from '../../../lib/live.ts'
-import { fetchTokenQuotes, indexQuotes, type MarketQuote } from '../../../lib/market.ts'
-import { bytesInline, integer, ms } from '../../../lib/format.ts'
+import { loadLiveArkivGates, type ArkivLiveSnapshot } from '../../../lib/arkiv-live.ts'
+import { loadLiveHavenStorage } from '../../../lib/storage-live.ts'
+import { loadLiveAgentsForDaos } from '../../../lib/agents-live.ts'
+import {
+  fetchTokenQuotes,
+  indexQuotes,
+  lazyLoadCollectionQuotes,
+  type MarketQuote,
+} from '../../../lib/market.ts'
+import { bytesInline, integer } from '../../../lib/format.ts'
 import { currentNetwork, onNetworkChange, type Network } from '../../../lib/network.ts'
 
 /**
@@ -39,7 +48,15 @@ interface UploaderRow {
 
 interface Deployment {
   uploaders: UploaderRow[]
-  daos?: Array<{ gate: string; bytes: string; dataSets: number; uploaders: number; providers: number }>
+  daos?: Array<{
+    gate: string
+    bytes: string
+    dataSets: number
+    uploaders: number
+    providers: number
+    payers?: GatePayerRecord[]
+  }>
+  agents?: AgentRecord[]
   chainLabel: string
   storage: {
     totalBytes: string
@@ -58,10 +75,10 @@ interface Deployment {
 }
 
 interface Props {
-  /** Both Filecoin deployments, captured at build time. */
-  deployments: Record<Network, Deployment>
-  collectionQuotes: MarketQuote[]
-  /** Contracts actually posting Haven entities on Arkiv, captured live. */
+  /** Optional preloaded deployments; omitted when lazy-loading everything live in the browser. */
+  deployments?: Record<Network, Deployment>
+  collectionQuotes?: MarketQuote[]
+  /** Optional preloaded Arkiv gates; omitted when lazy-loading live from Arkiv JSON-RPC. */
   arkivGates?: LiveGate[]
 }
 
@@ -79,11 +96,14 @@ function formatUnits(value: string, decimals: number): string {
   }
 }
 
-export default function Atlas({ deployments, collectionQuotes, arkivGates }: Props) {
+export default function Atlas({
+  deployments: initialDeployments,
+  collectionQuotes = [],
+  arkivGates: initialArkivGates,
+}: Props) {
   /* ── Which deployment is on screen ──────────────────────────────────────
-     Both ledgers arrive as props, so switching is a re-render rather than a
-     fetch. The toggle lives in the masthead — Astro chrome, outside this tree —
-     so the only channel between them is the document event. */
+     Switching re-queries or reads the IndexedDB-cached snapshot for the active
+     Filecoin deployment without any build-time JSON bundle. */
   const [network, setNetwork] = useState<Network>('devnet')
 
   // Rabdi mainnet target: one year out (22 Dec 2027, UTC). A stated
@@ -110,14 +130,29 @@ export default function Atlas({ deployments, collectionQuotes, arkivGates }: Pro
     return onNetworkChange(setNetwork)
   }, [])
 
-  const deployment = deployments[network] ?? deployments.mainnet
-  const havenDaos = deployment.daos ?? []
+  const [liveArkiv, setLiveArkiv] = useState<ArkivLiveSnapshot | null>(null)
+  const [arkivSettled, setArkivSettled] = useState<boolean>(() => Boolean(initialArkivGates))
+  const [liveStorage, setLiveStorage] = useState<
+    Record<Network, { daos: DaoStorageRecord[]; scanning: boolean }>
+  >(() => ({
+    mainnet: { daos: initialDeployments?.mainnet?.daos ?? [], scanning: !initialDeployments },
+    devnet: { daos: initialDeployments?.devnet?.daos ?? [], scanning: !initialDeployments },
+  }))
+  const [liveAgents, setLiveAgents] = useState<Record<Network, AgentRecord[]>>(() => ({
+    mainnet: initialDeployments?.mainnet?.agents ?? [],
+    devnet: initialDeployments?.devnet?.agents ?? [],
+  }))
+
+  const arkivGates = liveArkiv?.gates ?? initialArkivGates
+  const havenDaos = liveStorage[network].daos
+  const activeAgents = liveAgents[network]
+  const storageScanning = liveStorage[network].scanning
   const havenBytes = havenDaos.reduce((sum, d) => sum + Number(d.bytes), 0)
   const havenSets = havenDaos.reduce((sum, d) => sum + d.dataSets, 0)
   const havenGateCount = new Set(havenDaos.map((d) => d.gate.toLowerCase())).size
-  const arkivEntityCount = (arkivGates ?? []).reduce((sum, g) => sum + g.entities, 0)
-  const uploaders = deployment.uploaders
-  const storage = { ...deployment.storage, chainLabel: deployment.chainLabel }
+  const arkivEntityCount =
+    liveArkiv?.totalEntities ?? (arkivGates ?? []).reduce((sum, g) => sum + g.entities, 0)
+  const uploaders: UploaderRow[] = initialDeployments?.[network]?.uploaders ?? []
 
   const [axis, setAxis] = useState<Axis>('capitalisation')
   const [facts, setFacts] = useState<Map<string, GateFacts>>(new Map())
@@ -153,6 +188,90 @@ export default function Atlas({ deployments, collectionQuotes, arkivGates }: Pro
       localStorage.setItem('haven:atlas-briefed', 'true')
     } catch {}
   }
+
+  /* ── Runtime lazy-loading: Arkiv gates & SWR market quotes ──────────── */
+  useEffect(() => {
+    const ctrl = new AbortController()
+
+    loadLiveArkivGates({
+      signal: ctrl.signal,
+      onUpdate: (snap) => {
+        if (!ctrl.signal.aborted) {
+          setLiveArkiv(snap)
+          setArkivSettled(true)
+          setReady(true)
+        }
+      },
+    }).finally(() => {
+      if (!ctrl.signal.aborted) setArkivSettled(true)
+    })
+
+    void lazyLoadCollectionQuotes({
+      signal: ctrl.signal,
+      onQuote: (quote) => {
+        if (ctrl.signal.aborted) return
+        setQuotes((current) => {
+          const merged = new Map(current)
+          merged.set(quote.slug, quote)
+          return merged
+        })
+      },
+    })
+
+    return () => ctrl.abort()
+  }, [])
+
+  /* ── Runtime lazy-loading: Filecoin Warm Storage Haven sets ─────────── */
+  const publishersKey = useMemo(
+    () => (liveArkiv?.publishers ?? []).slice().sort().join(','),
+    [liveArkiv?.publishers],
+  )
+
+  useEffect(() => {
+    const ctrl = new AbortController()
+    const storageNet = network === 'devnet' ? 'calibration' : 'mainnet'
+    const publishers = publishersKey ? publishersKey.split(',') : []
+
+    void loadLiveHavenStorage(storageNet, {
+      publishers,
+      signal: ctrl.signal,
+      onUpdate: (snap) => {
+        if (ctrl.signal.aborted) return
+        setLiveStorage((prev) => ({
+          ...prev,
+          [network]: { daos: snap.daos, scanning: snap.scanning },
+        }))
+        setReady(true)
+      },
+    })
+
+    return () => ctrl.abort()
+  }, [network, publishersKey])
+
+  /* ── Runtime lazy-loading: Sepolia ERC-8004 agent cross-reference ───── */
+  const daosSignature = useMemo(
+    () =>
+      havenDaos
+        .map(
+          (d) =>
+            `${d.gate}:${d.bytes}:${(d.payers ?? []).map((p) => `${p.payer}=${p.bytes}`).join('&')}`,
+        )
+        .join('|'),
+    [havenDaos],
+  )
+
+  useEffect(() => {
+    const ctrl = new AbortController()
+    void loadLiveAgentsForDaos(havenDaos, {
+      signal: ctrl.signal,
+      onUpdate: (agents) => {
+        if (!ctrl.signal.aborted) {
+          setLiveAgents((prev) => ({ ...prev, [network]: agents }))
+        }
+      },
+    })
+    return () => ctrl.abort()
+  }, [network, daosSignature])
 
   /* ── Live reads ─────────────────────────────────────────────────────────
      Gate facts and token quotes on mount; network pulses on an interval. */
@@ -225,25 +344,75 @@ export default function Atlas({ deployments, collectionQuotes, arkivGates }: Pro
   // them rather than replacing them, so a body keeps its identity, its artwork
   // and its lane, and only its size changes.
   const bodies = useMemo(
-    () => (arkivGates && arkivGates.length > 0
-      ? buildLiveGateBodies(arkivGates, deployment.daos, axis)
-      : buildDaoBodies({ facts, quotes, uploaders, daos: deployment.daos, axis })),
-    [facts, quotes, uploaders, deployment.daos, arkivGates, axis],
+    () =>
+      arkivGates && arkivGates.length > 0
+        ? buildLiveGateBodies(arkivGates, havenDaos, axis, activeAgents, quotes)
+        : !arkivSettled && havenDaos.length === 0
+          ? []
+          : havenDaos.length > 0 && (!arkivGates || arkivGates.length === 0)
+            ? buildLiveGateBodies([], havenDaos, axis, activeAgents, quotes)
+            : buildDaoBodies({
+                facts,
+                quotes,
+                uploaders,
+                daos: havenDaos,
+                agents: activeAgents,
+                axis,
+              }),
+    [facts, quotes, uploaders, havenDaos, activeAgents, arkivGates, arkivSettled, axis],
   )
 
-  const visible = useMemo(() => {
-    let list = bodies
-    if (filter) {
-      list = list.filter((body) => body.detail.constellation === filter)
+  const { visiblePlanets, visibleRobotsByParent, visible, visibleRobotCount } = useMemo(() => {
+    const planets = bodies.filter((b) => b.kind !== 'robot')
+    const allRobotsByParent = new Map<string, Body[]>()
+    for (const b of bodies) {
+      if (b.kind !== 'robot' || !b.parentId) continue
+      const list = allRobotsByParent.get(b.parentId) ?? []
+      list.push(b)
+      allRobotsByParent.set(b.parentId, list)
     }
-    if (query.trim()) {
-      const q = query.trim().toLowerCase()
-      list = list.filter(
-        (body) => body.label.toLowerCase().includes(q) || body.sublabel.toLowerCase().includes(q),
-      )
+
+    const constellationFiltered = filter
+      ? planets.filter((body) => body.detail.constellation === filter)
+      : planets
+
+    const q = query.trim().toLowerCase()
+    const matchesQuery = (b: Body) =>
+      b.label.toLowerCase().includes(q) ||
+      b.sublabel.toLowerCase().includes(q) ||
+      (b.gate?.toLowerCase().includes(q) ?? false) ||
+      b.detail.rows.some((r) => r.value.toLowerCase().includes(q))
+
+    const keptPlanets: Body[] = []
+    const keptRobots = new Map<string, Body[]>()
+    let robotTotal = 0
+
+    for (const planet of constellationFiltered) {
+      const sats = allRobotsByParent.get(planet.id) ?? []
+      if (!q) {
+        keptPlanets.push(planet)
+        if (sats.length > 0) keptRobots.set(planet.id, sats)
+        robotTotal += sats.length
+        continue
+      }
+      const planetHit = matchesQuery(planet)
+      const matchingSats = sats.filter(matchesQuery)
+      if (planetHit || matchingSats.length > 0) {
+        keptPlanets.push(planet)
+        const chosenSats = planetHit ? sats : matchingSats
+        if (chosenSats.length > 0) keptRobots.set(planet.id, chosenSats)
+        robotTotal += chosenSats.length
+      }
     }
-    return list
-  }, [bodies, axis, filter, query])
+
+    const flat = keptPlanets.flatMap((p) => [p, ...(keptRobots.get(p.id) ?? [])])
+    return {
+      visiblePlanets: keptPlanets,
+      visibleRobotsByParent: keptRobots,
+      visible: flat,
+      visibleRobotCount: robotTotal,
+    }
+  }, [bodies, filter, query])
 
   const selected = useMemo(
     () => bodies.find((body) => body.id === selectedId) ?? null,
@@ -350,8 +519,10 @@ export default function Atlas({ deployments, collectionQuotes, arkivGates }: Pro
         >
           <span className="atlas-tip-name">{hover.body.label}</span>
           <span className="atlas-tip-measure">{hover.body.sublabel}</span>
-          {hover.body.detail.constellation && (
-            <span className="label atlas-tip-constellation">{hover.body.detail.constellation}</span>
+          {(hover.body.detail.eyebrow ?? hover.body.detail.constellation) && (
+            <span className="label atlas-tip-constellation">
+              {hover.body.detail.eyebrow ?? hover.body.detail.constellation}
+            </span>
           )}
         </div>
       )}
@@ -383,7 +554,12 @@ export default function Atlas({ deployments, collectionQuotes, arkivGates }: Pro
           <span className="label label-seal">
             {arkivGates && arkivGates.length > 0 ? 'Live gates' : 'Candidate gates'}
           </span>
-          <span className="label atlas-index-count">{visible.length}</span>
+          <span className="label atlas-index-count">
+            {visiblePlanets.length}
+            {visibleRobotCount > 0
+              ? ` · ${visibleRobotCount} ${visibleRobotCount === 1 ? 'robot' : 'robots'}`
+              : ''}
+          </span>
         </header>
 
         <div className="atlas-search">
@@ -423,26 +599,50 @@ export default function Atlas({ deployments, collectionQuotes, arkivGates }: Pro
         )}
 
         <ol className="atlas-list" ref={listRef}>
-          {visible.map((body, index) => (
-            <li key={body.id}>
-              <button
-                type="button"
-                className="atlas-list-item"
-                data-body={body.id}
-                aria-current={selectedId === body.id}
-                onClick={() => select(body.id)}
-                onPointerEnter={(event) =>
-                  setHover({ body, x: event.clientX, y: event.clientY })
-                }
-                onPointerLeave={() => setHover(null)}
-              >
-                <span className="atlas-list-rank">{index + 1}</span>
-                <span className="atlas-list-name">{body.label}</span>
-                <span className="atlas-list-measure">{body.sublabel}</span>
-              </button>
-            </li>
-          ))}
-          {visible.length === 0 && (
+          {visiblePlanets.map((body, index) => {
+            const sats = visibleRobotsByParent.get(body.id) ?? []
+            return (
+              <li key={body.id}>
+                <button
+                  type="button"
+                  className="atlas-list-item"
+                  data-body={body.id}
+                  aria-current={selectedId === body.id}
+                  onClick={() => select(body.id)}
+                  onPointerEnter={(event) =>
+                    setHover({ body, x: event.clientX, y: event.clientY })
+                  }
+                  onPointerLeave={() => setHover(null)}
+                >
+                  <span className="atlas-list-rank">{index + 1}</span>
+                  <span className="atlas-list-name">{body.label}</span>
+                  <span className="atlas-list-measure">{body.sublabel}</span>
+                </button>
+                {sats.map((robot) => (
+                  <button
+                    key={robot.id}
+                    type="button"
+                    className="atlas-list-item atlas-list-satellite"
+                    data-body={robot.id}
+                    aria-current={selectedId === robot.id}
+                    onClick={() => select(robot.id)}
+                    onPointerEnter={(event) =>
+                      setHover({ body: robot, x: event.clientX, y: event.clientY })
+                    }
+                    onPointerLeave={() => setHover(null)}
+                  >
+                    <span className="atlas-list-rank atlas-list-bot-tag" aria-hidden="true">↳</span>
+                    <span className="atlas-list-name">
+                      {robot.label}
+                      <span className="atlas-list-bot-badge">ERC-8004</span>
+                    </span>
+                    <span className="atlas-list-measure">{robot.sublabel}</span>
+                  </button>
+                ))}
+              </li>
+            )
+          })}
+          {visiblePlanets.length === 0 && (
             <li className="atlas-list-empty">Nothing matches that search.</li>
           )}
         </ol>
@@ -454,8 +654,10 @@ export default function Atlas({ deployments, collectionQuotes, arkivGates }: Pro
         <aside className="atlas-inspector glass" aria-label={`${selected.label} detail`}>
           <header className="atlas-inspector-head">
             <div>
-              {selected.detail.constellation && (
-                <span className="label label-seal">{selected.detail.constellation}</span>
+              {(selected.detail.eyebrow ?? selected.detail.constellation) && (
+                <span className="label label-seal">
+                  {selected.detail.eyebrow ?? selected.detail.constellation}
+                </span>
               )}
               <h2 className="atlas-inspector-title">{selected.detail.heading}</h2>
             </div>
@@ -473,6 +675,17 @@ export default function Atlas({ deployments, collectionQuotes, arkivGates }: Pro
 
           {selected.detail.premise && <p className="atlas-premise">{selected.detail.premise}</p>}
 
+          {selected.detail.parent && (
+            <button
+              type="button"
+              className="atlas-parent-jump"
+              onClick={() => setSelectedId(selected.detail.parent!.id)}
+            >
+              <span className="label">Orbiting community</span>
+              <span className="atlas-parent-jump-name">{selected.detail.parent.label} →</span>
+            </button>
+          )}
+
           <dl className="atlas-rows">
             {selected.detail.rows.map((row) => (
               <div className="atlas-row" key={row.label}>
@@ -482,6 +695,28 @@ export default function Atlas({ deployments, collectionQuotes, arkivGates }: Pro
               </div>
             ))}
           </dl>
+
+          {selected.detail.satellites && selected.detail.satellites.length > 0 && (
+            <div className="atlas-satellites">
+              <span className="label label-seal">Orbiting ERC-8004 agent robots</span>
+              <ul className="atlas-satellites-list">
+                {selected.detail.satellites.map((sat) => (
+                  <li key={sat.id}>
+                    <button
+                      type="button"
+                      className="atlas-satellite-btn"
+                      onClick={() => setSelectedId(sat.id)}
+                    >
+                      <span className="atlas-satellite-name">
+                        {sat.label} <span className="atlas-satellite-token">#{sat.tokenId}</span>
+                      </span>
+                      <span className="atlas-list-measure">{sat.bytesLabel}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
 
           {selected.detail.pending && selected.detail.pending.length > 0 && (
             <div className="atlas-pending">
@@ -525,18 +760,34 @@ export default function Atlas({ deployments, collectionQuotes, arkivGates }: Pro
             </div>
           )}
 
-          {selected.detail.explorer && (
-            <a
-              className="atlas-verify"
-              href={selected.detail.explorer}
-              target="_blank"
-              rel="noreferrer noopener"
-            >
-              Verify on the explorer
-              <svg viewBox="0 0 16 16" width="11" height="11" aria-hidden="true">
-                <path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.6" />
-              </svg>
-            </a>
+          {(selected.detail.explorer || (selected.detail.links && selected.detail.links.length > 0)) && (
+            <div className="atlas-links">
+              {selected.detail.explorer && (
+                <a
+                  className="atlas-verify"
+                  href={selected.detail.explorer}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                >
+                  {selected.detail.explorerLabel ?? 'Verify on the explorer'}
+                  <svg viewBox="0 0 16 16" width="11" height="11" aria-hidden="true">
+                    <path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.6" />
+                  </svg>
+                </a>
+              )}
+              {selected.detail.links?.map((link) => (
+                <a
+                  key={link.href}
+                  className="atlas-acquire"
+                  href={link.href}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                >
+                  {link.label}
+                  <span aria-hidden="true"> ↗</span>
+                </a>
+              ))}
+            </div>
           )}
         </aside>
       )}
@@ -558,6 +809,7 @@ export default function Atlas({ deployments, collectionQuotes, arkivGates }: Pro
             {integer(havenSets)} stored {havenSets === 1 ? 'data set' : 'data sets'} ·{' '}
             {integer(havenGateCount)} {havenGateCount === 1 ? 'community' : 'communities'} ·{' '}
             {integer(arkivEntityCount)} posts on Arkiv
+            {storageScanning ? ' · syncing live…' : ''}
           </span>
         </div>
 

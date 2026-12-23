@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { GATES, type GateSpec } from '../../../lib/chains.ts'
+import { lazyLoadCollectionQuotes } from '../../../lib/market.ts'
 import {
   acquireLink,
   formatBalance,
@@ -87,9 +88,33 @@ export default function EligibilityCheck({ focus: override = null, identities = 
   const [holdings, setHoldings] = useState<Holding[] | null>(null)
   const [state, setState] = useState<'idle' | 'reading' | 'done' | 'error'>('idle')
   const [error, setError] = useState<string | null>(null)
-  const identity = useMemo(() => new Map(identities.map((entry) => [entry.slug, entry])), [identities])
+  const [liveIdentities, setLiveIdentities] = useState<Map<string, Identity>>(
+    () => new Map(identities.map((entry) => [entry.slug, entry])),
+  )
+  const identity = liveIdentities
   const inputRef = useRef<HTMLInputElement>(null)
   const resultsRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const ctrl = new AbortController()
+    void lazyLoadCollectionQuotes({
+      signal: ctrl.signal,
+      onQuote: (quote) => {
+        if (ctrl.signal.aborted) return
+        setLiveIdentities((prev) => {
+          const next = new Map(prev)
+          next.set(quote.slug, {
+            slug: quote.slug,
+            image: quote.image,
+            owners: quote.owners ?? null,
+            supply: quote.totalSupply ?? null,
+          })
+          return next
+        })
+      },
+    })
+    return () => ctrl.abort()
+  }, [])
 
   const valid = isAddress(draft)
 

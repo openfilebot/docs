@@ -8,7 +8,6 @@ import Explain from '../../components/Explain.astro'
 import EligibilityCheck from '../../components/react/threshold/EligibilityCheck.tsx'
 import { GATES, CHAINS, ARKIV } from '../../lib/chains.ts'
 import { acquireLink } from '../../lib/threshold.ts'
-import collections from '../../data/collection-quotes.json'
 import '../../styles/threshold.css'
 
 /**
@@ -19,29 +18,16 @@ import '../../styles/threshold.css'
  * rather than in a glossary they would have to go and find.
  */
 
-const quotes = new Map((collections.quotes ?? []).map((q) => [q.slug, q]))
-
 const CONSTELLATIONS = ['Lore', 'Art', 'Culture', 'Governance'] as const
 
 const grouped = CONSTELLATIONS.map((constellation) => ({
   constellation,
   gates: GATES.filter((gate) => gate.constellation === constellation).map((gate) => ({
     gate,
-    quote: quotes.get(gate.slug) ?? null,
     link: acquireLink(gate),
     chain: CHAINS[gate.chain],
   })),
 }))
-
-const identities = GATES.map((gate) => {
-  const quote = quotes.get(gate.slug)
-  return {
-    slug: gate.slug,
-    image: quote?.image ?? null,
-    owners: quote?.owners ?? null,
-    supply: quote?.totalSupply ?? null,
-  }
-})
 
 const SLUGS = GATES.map((gate) => gate.slug)
 ---
@@ -146,20 +132,19 @@ const SLUGS = GATES.map((gate) => gate.slug)
               </h3>
 
               <ul class="gate-grid">
-                {group.gates.map(({ gate, quote, link, chain }) => (
-                  <li class="gate-card" id={gate.slug}>
+                {group.gates.map(({ gate, link, chain }) => (
+                  <li class="gate-card" id={gate.slug} data-gate-slug={gate.slug}>
                     <div class="gate-card-head">
-                      {quote?.image && (
-                        <img
-                          class="gate-mark"
-                          src={quote.image}
-                          alt=""
-                          width="34"
-                          height="34"
-                          loading="lazy"
-                          decoding="async"
-                        />
-                      )}
+                      <img
+                        class="gate-mark"
+                        data-gate-mark={gate.slug}
+                        alt=""
+                        width="34"
+                        height="34"
+                        loading="lazy"
+                        decoding="async"
+                        hidden
+                      />
                       <div>
                         <h4 class="gate-name">{gate.slug}</h4>
                         <p class="gate-requirement label">
@@ -176,14 +161,10 @@ const SLUGS = GATES.map((gate) => gate.slug)
                         <dt class="label">Contract</dt>
                         <dd class="addr">{gate.address}</dd>
                       </div>
-                      {quote?.floorUsd && (
-                        <div>
-                          <dt class="label">Cheapest listed</dt>
-                          <dd class="tnum">
-                            ${quote.floorUsd.toLocaleString('en-US', { maximumFractionDigits: 2 })}
-                          </dd>
-                        </div>
-                      )}
+                      <div data-gate-floor-wrap={gate.slug} hidden>
+                        <dt class="label">Cheapest listed</dt>
+                        <dd class="tnum" data-gate-floor={gate.slug}>—</dd>
+                      </div>
                     </dl>
 
                     <div class="gate-actions">
@@ -247,7 +228,7 @@ const SLUGS = GATES.map((gate) => gate.slug)
         </p>
 
         <div data-reveal style="--delay: 180ms">
-          <EligibilityCheck client:visible identities={identities} />
+          <EligibilityCheck client:visible />
         </div>
 
         <div data-reveal>
@@ -386,4 +367,51 @@ const SLUGS = GATES.map((gate) => gate.slug)
 
   applyGateFocus()
   document.addEventListener('astro:page-load', applyGateFocus)
+</script>
+
+<script>
+  import { fetchTokenQuotes, lazyLoadCollectionQuotes, type MarketQuote } from '../../lib/market.ts'
+
+  let controller: AbortController | null = null
+
+  function paintQuote(quote: MarketQuote) {
+    if (quote.image) {
+      const img = document.querySelector<HTMLImageElement>(`[data-gate-mark="${quote.slug}"]`)
+      if (img) {
+        img.src = quote.image
+        img.hidden = false
+      }
+    }
+    const price = quote.floorUsd ?? quote.priceUsd
+    if (price && price > 0) {
+      const wrap = document.querySelector<HTMLElement>(`[data-gate-floor-wrap="${quote.slug}"]`)
+      const val = document.querySelector<HTMLElement>(`[data-gate-floor="${quote.slug}"]`)
+      if (wrap && val) {
+        val.textContent = `$${price.toLocaleString('en-US', { maximumFractionDigits: 2 })}`
+        wrap.hidden = false
+      }
+    }
+  }
+
+  function hydrateRosterQuotes() {
+    controller?.abort()
+    if (!document.querySelector('[data-gate-slug]')) return
+    controller = new AbortController()
+    const signal = controller.signal
+
+    void fetchTokenQuotes().then((quotes) => {
+      if (signal.aborted) return
+      for (const q of quotes) paintQuote(q)
+    })
+
+    void lazyLoadCollectionQuotes({
+      signal,
+      onQuote: (q) => {
+        if (!signal.aborted) paintQuote(q)
+      },
+    })
+  }
+
+  hydrateRosterQuotes()
+  document.addEventListener('astro:page-load', hydrateRosterQuotes)
 </script>

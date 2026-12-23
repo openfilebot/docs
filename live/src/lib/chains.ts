@@ -225,6 +225,24 @@ export const STORAGE = {
   },
 } as const
 
+/**
+ * ERC-8004 Identity Registry — mutable on-chain agent identity.
+ *
+ * Filecoin data sets carry no `agent=` tag: identity mutates (re-registration,
+ * card updates, NFT transfer) while data-set metadata is immutable. Capture
+ * joins WarmStorage `payer` addresses against `ownerOf(tokenId)` here instead.
+ */
+export const ERC8004 = {
+  chainId: 11155111,
+  chainName: 'Ethereum Sepolia',
+  rpc: env('PUBLIC_RPC_SEPOLIA') ?? 'https://ethereum-sepolia-rpc.publicnode.com',
+  explorer: 'https://sepolia.etherscan.io',
+  identityRegistry: (env('PUBLIC_ERC8004_REGISTRY') ?? '0x8004A818BFB912233c491871b3d84c89A494BD9e') as `0x${string}`,
+  tokenExplorer: (tokenId: string | number) =>
+    `https://sepolia.etherscan.io/nft/${env('PUBLIC_ERC8004_REGISTRY') ?? '0x8004A818BFB912233c491871b3d84c89A494BD9e'}/${tokenId}`,
+  addressExplorer: (address: string) => `https://sepolia.etherscan.io/address/${address}`,
+} as const
+
 /* ────────────────────────────────────────────────────────────────────────────
    THE ROSTER — candidate gates
 

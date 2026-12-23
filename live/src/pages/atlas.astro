@@ -2,84 +2,19 @@
 import Base from '../layouts/Base.astro'
 import Masthead from '../components/Masthead.astro'
 import Atlas from '../components/react/Atlas/Atlas.tsx'
-import ledger from '../data/storage-ledger.json'
-import arkivGatesData from '../data/arkiv-gates.json'
-import collections from '../data/collection-quotes.json'
 import '../styles/atlas.css'
-import { CHAINS } from '../lib/chains.ts'
-import type { MarketQuote } from '../lib/market.ts'
-
-/**
- * Both Filecoin deployments are handed to the island so the network toggle costs
- * nothing at runtime — the calibration ledger is captured at build time exactly
- * like the mainnet one, so switching re-reads a prop rather than a network.
- *
- * The demand side is addresses that paid to pin bytes. Providers stay in the
- * ledger as supply-side context for the telemetry strip, but they are not the
- * population on the map — they hold capacity, they do not publish archives.
- */
-const shape = (network: (typeof ledger)['mainnet'] | undefined) => {
-  const d = network ?? ({} as NonNullable<typeof network>)
-  return {
-    daos: ((d as { daos?: unknown[] }).daos ?? []) as Array<{
-      gate: string
-      bytes: string
-      dataSets: number
-      uploaders: number
-      providers: number
-    }>,
-    uploaders: (d.uploaders ?? []).map((entry: (typeof d)['uploaders'][number]) => ({
-      uploader: entry.uploader,
-      bytes: entry.bytes,
-      dataSets: entry.dataSets,
-      providers: entry.providers,
-      share: entry.share,
-    })),
-    storage: {
-      totalBytes: d.totalBytes ?? '0',
-      liveDataSets: d.liveDataSets ?? 0,
-      providerCount: (d.providers ?? []).length,
-      blockNumber: d.blockNumber ?? '0',
-      capturedAt: d.capturedAt ?? new Date().toISOString(),
-      usdfcEscrowed: d.usdfc?.escrowed ?? '0',
-      usdfcDecimals: d.usdfc?.decimals ?? 18,
-      usdfcSymbol: d.usdfc?.symbol ?? 'USDFC',
-      attributedBytes: d.attributedBytes ?? '0',
-      unattributedBytes: d.unattributedBytes ?? '0',
-      unattributedDataSets: d.unattributedDataSets ?? 0,
-      uploaderCount: (d.uploaders ?? []).length,
-    },
-  }
-}
-
-const deployments = {
-  mainnet: { ...shape(ledger.mainnet), chainLabel: CHAINS.filecoin.name },
-  devnet: { ...shape(ledger.calibration), chainLabel: CHAINS.filecoinCalibration.name },
-}
-
-const collectionQuotes: MarketQuote[] = (collections.quotes ?? []).map((quote) => ({
-  slug: quote.slug,
-  priceUsd: quote.priceUsd ?? null,
-  marketCapUsd: quote.marketCapUsd ?? null,
-  floorUsd: quote.floorUsd ?? null,
-  change24h: quote.change24h ?? null,
-  image: quote.image ?? null,
-  source: 'coingecko-nft',
-  asOf: quote.asOf ?? collections.capturedAt,
-}))
-
 ---
 
 <Base
   title="Network"
-  description="Live network explorer for OpenFileBot: real DataDAO communities, Filecoin Warm Storage deals, DFINITY ICP VetKD status, and Arkiv Network metadata entities."
+  description="Live network explorer for OpenFileBot: real DataDAO communities, Filecoin Warm Storage deals, ERC-8004 agent satellites, DFINITY ICP VetKD status, and Arkiv Network metadata entities."
   world="observatory"
 >
   <Masthead slot="masthead" current="atlas" tone="void" />
 
-  <h1 class="sr-only">Network — live view of DataDAOs, Filecoin storage, and Arkiv Network</h1>
+  <h1 class="sr-only">Network — live view of DataDAOs, Filecoin storage, ERC-8004 agents, and Arkiv Network</h1>
 
-  <Atlas client:only="react" deployments={deployments} collectionQuotes={collectionQuotes} arkivGates={arkivGatesData.gates ?? []} />
+  <Atlas client:only="react" />
 
   <noscript>
     <div class="atlas-noscript">

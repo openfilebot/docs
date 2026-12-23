@@ -6,9 +6,7 @@ import SectionHead from '../../components/SectionHead.astro'
 import Action from '../../components/Action.astro'
 import Explain from '../../components/Explain.astro'
 import PublisherCheck from '../../components/react/threshold/PublisherCheck.tsx'
-import { STORAGE, ARKIV, ARKIV_GAS, CHAINS } from '../../lib/chains.ts'
-import ledger from '../../data/storage-ledger.json'
-import { bytesInline, integer } from '../../lib/format.ts'
+import { STORAGE, ARKIV } from '../../lib/chains.ts'
 import '../../styles/threshold.css'
 
 /**
@@ -16,12 +14,8 @@ import '../../styles/threshold.css'
  *
  * The heaviest path, and the one that meets the index directly. Arkiv is a
  * required layer of the protocol rather than an optional extra: it carries the
- * entity that makes an archive findable. Its devnet is offline while the chain is
- * being built, so the final step is drawn as pending rather than omitted — the
- * requirement is real either way, and hiding it would misrepresent the protocol.
+ * entity that makes an archive findable.
  */
-
-const mainnet = ledger.mainnet
 ---
 
 <Base
@@ -195,12 +189,12 @@ const mainnet = ledger.mainnet
               </p>
               <dl class="path-facts">
                 <div>
-                  <dt class="label">Under proof now</dt>
-                  <dd class="tnum">{bytesInline(Number(mainnet?.totalBytes ?? 0))}</dd>
+                  <dt class="label">Data sets created</dt>
+                  <dd class="tnum" data-fil-headline="sets">—</dd>
                 </div>
                 <div>
-                  <dt class="label">Live data sets</dt>
-                  <dd class="tnum">{integer(mainnet?.liveDataSets ?? 0)}</dd>
+                  <dt class="label">Active providers</dt>
+                  <dd class="tnum" data-fil-headline="providers">—</dd>
                 </div>
                 <div>
                   <dt class="label">PDPVerifier</dt>
@@ -244,3 +238,24 @@ const mainnet = ledger.mainnet
 
   <Footer />
 </Base>
+
+<script>
+  import { readStorageHeadline } from '../../lib/fevm.ts'
+  import { integer } from '../../lib/format.ts'
+
+  async function hydrateHeadline() {
+    const setsEl = document.querySelector<HTMLElement>('[data-fil-headline="sets"]')
+    const provEl = document.querySelector<HTMLElement>('[data-fil-headline="providers"]')
+    if (!setsEl && !provEl) return
+    try {
+      const h = await readStorageHeadline('mainnet')
+      if (setsEl) setsEl.textContent = integer(h.dataSetsCreated)
+      if (provEl) provEl.textContent = integer(h.activeProviders)
+    } catch {
+      /* leave em-dash when RPC is unreachable */
+    }
+  }
+
+  void hydrateHeadline()
+  document.addEventListener('astro:page-load', () => void hydrateHeadline())
+</script>
