@@ -49,7 +49,7 @@ const gateTokenAbi = parseAbi([
   'function decimals() view returns (uint8)',
 ])
 
-const CACHE_KEY = 'arkiv:gates:v1'
+const CACHE_KEY = 'arkiv:gates:v2'
 const ICON_TTL_MS = 24 * 60 * 60 * 1000
 const MAX_PAGES = 40
 
@@ -58,8 +58,8 @@ const toHttp = (uri: string): string =>
 
 async function queryAllHavenEntities(signal?: AbortSignal): Promise<ArkivRow[]> {
   const rows: ArkivRow[] = []
-  // ASCII '.' (0x2e) .. '/' (0x2f) bounds the prefix strictly to `haven.*`.
-  const query = "grp >= str('haven.') && grp < str('haven/')"
+  // Server rejects symbol operators (`&&`); STARTSWITH is the current syntax.
+  const query = "grp STARTSWITH str('haven.')"
 
   for (let page = 0; page < MAX_PAGES; page += 1) {
     if (signal?.aborted) throw new Error('aborted')
