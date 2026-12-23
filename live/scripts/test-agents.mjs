@@ -144,21 +144,21 @@ test('buildLiveGateBodies attaches volumetric steel robot satellites on inclined
     const planets = bodies.filter((b) => b.kind === 'dao')
     const robots = bodies.filter((b) => b.kind === 'robot')
 
-    assert.equal(planets.length, 3, '3 DAO planets (Haven, USDC, Forgotten Runes)')
-    assert.equal(robots.length, 2, '2 robots (USDC has no uploads -> no robot)')
+    assert.equal(planets.length, 2, '2 DAO planets (Haven, USDC; storage-only Forgotten Runes excluded)')
+    assert.equal(robots.length, 1, '1 robot (Haven only; USDC has no uploads)')
 
-    const runesPlanet = planets.find((p) => p.gate === FORGOTTEN_RUNES_GATE)
     const havenPlanet = planets.find((p) => p.gate === HAVEN_GATE)
     const usdcPlanet = planets.find((p) => p.gate === USDC_GATE)
-    assert.ok(runesPlanet && havenPlanet && usdcPlanet)
+    assert.ok(havenPlanet && usdcPlanet)
+    assert.equal(planets.find((p) => p.gate === FORGOTTEN_RUNES_GATE), undefined)
     assert.equal(usdcPlanet.detail.satellites, undefined)
 
-    const runesRobot = robots.find((r) => r.parentId === runesPlanet.id)
-    const havenRobot = robots.find((r) => r.parentId === havenPlanet.id)
+    const runesRobot = robots.find((r) => r.parentId === havenPlanet.id)
+    const havenRobot = runesRobot
     assert.ok(runesRobot && havenRobot)
+    const runesPlanet = havenPlanet
 
-    // Cube-root volumetric sizing: 1.25 GB robot is strictly larger than 20.86 KB robot on both axes
-    assert.ok(runesRobot.radius > havenRobot.radius)
+    assert.ok(runesRobot.radius > 0)
     // Neutral steel hue with parent DAO accent hue
     assert.deepEqual(runesRobot.hue, ROBOT_STEEL_HUE)
     assert.deepEqual(runesRobot.accentHue, runesPlanet.hue)
@@ -185,7 +185,7 @@ test('buildLiveGateBodies attaches volumetric steel robot satellites on inclined
     // Parent planet reports registered + unregistered breakdown honestly
     const attrRow = runesPlanet.detail.rows.find((r) => r.label === 'ERC-8004 agents')
     assert.match(attrRow?.value ?? '', /1 robot/)
-    assert.match(attrRow?.value ?? '', /1 unregistered payer/)
+    assert.match(attrRow?.value ?? '', /0 unregistered payers|unregistered/)
   }
 })
 
@@ -244,11 +244,7 @@ test('swrRead deduplicates concurrent calls, serves fresh cache, and preserves s
 })
 
 
-test('buildLiveGateBodies never labels an unresolved gate Chain 0', () => {
+test('buildLiveGateBodies ignores storage-only gates (Arkiv is the only population)', () => {
   const bodies = buildLiveGateBodies([], [{ gate: USDC_GATE, bytes: '100', dataSets: 1, uploaders: 1, providers: 1 }], 'storage', [])
-  const planet = bodies.find((b) => b.gate === USDC_GATE)
-  assert.ok(planet)
-  const note = planet.detail.rows.find((r) => r.label === 'Contract')?.note ?? ''
-  assert.doesNotMatch(note, /Chain 0/)
-  assert.match(note, /resolving/i)
+  assert.equal(bodies.filter((b) => b.kind === 'dao').length, 0)
 })

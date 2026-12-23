@@ -169,6 +169,7 @@ async function enrichGates(gates: LiveGate[], signal?: AbortSignal): Promise<Liv
           g.kind = decRes?.status === 'success' ? 'token' : 'collection'
           if (nameRes?.status === 'success' && typeof nameRes.result === 'string') g.name = nameRes.result
           if (symRes?.status === 'success' && typeof symRes.result === 'string') g.symbol = symRes.result
+          ;(g as LiveGate & { contractUri?: string }).contractUri = uriRes?.status === 'success' && typeof uriRes.result === 'string' ? uriRes.result : undefined
           contractUris.set(
             `${g.gate}|${g.chain}`,
             uriRes?.status === 'success' && typeof uriRes.result === 'string' ? uriRes.result : null,
@@ -180,20 +181,23 @@ async function enrichGates(gates: LiveGate[], signal?: AbortSignal): Promise<Liv
     }),
   )
 
-  await Promise.all(
-    gates.map(async (g) => {
-      if (signal?.aborted) return
-      const uri = contractUris.get(`${g.gate}|${g.chain}`) ?? null
-      const [image, marketCapUsd] = await Promise.all([
-        resolveGateIcon(g.chain, g.gate, uri),
-        fetchGateMarketCap(g.gate, g.chain, g.symbol),
-      ])
-      g.image = image
-      g.marketCapUsd = marketCapUsd
-    }),
-  )
-
   return gates
+}
+
+/** Deferred per-gate media: icon + market cap, staggered so CoinGecko/GitHub are not burst. */
+async function enrichGateMedia(gates: LiveGate[], signal?: AbortSignal, onGate?: () => void): Promise<void> {
+  for (const g of gates) {
+    if (signal?.aborted) return
+    const uri = null
+    const [image, marketCapUsd] = await Promise.all([
+      resolveGateIcon(g.chain, g.gate, (g as LiveGate & { contractUri?: string }).contractUri ?? uri),
+      fetchGateMarketCap(g.gate, g.chain, g.symbol),
+    ])
+    g.image = image
+    g.marketCapUsd = marketCapUsd
+    onGate?.()
+    await new Promise((r) => setTimeout(r, 250))
+  }
 }
 
 export async function loadLiveArkivGates(opts?: {
@@ -263,6 +267,13 @@ export async function loadLiveArkivGates(opts?: {
 
     const enriched = await enrichGates(initialGates, opts?.signal)
     if (opts?.signal?.aborted) return phase1
+    const namedSnap: ArkivLiveSnapshot = { ...phase1, gates: enriched.map((g) => ({ ...g })) }
+    opts?.onUpdate?.(namedSnap)
+
+    await enrichGateMedia(enriched, opts?.signal, () => {
+      if (!opts?.signal?.aborted) opts?.onUpdate?.({ ...namedSnap, gates: enriched.map((g) => ({ ...g })) })
+    })
+    if (opts?.signal?.aborted) return namedSnap
 
     const finalSnap: ArkivLiveSnapshot = {
       capturedAt: new Date().toISOString(),
@@ -270,7 +281,7 @@ export async function loadLiveArkivGates(opts?: {
       gates: enriched,
       publishers: [...publishers],
     }
-    await cacheSet(CACHE_KEY, finalSnap)
+        await cacheSet(CACHE_KEY, finalSnap)
     opts?.onUpdate?.(finalSnap)
     return finalSnap
   } catch {
@@ -278,23 +289,3 @@ export async function loadLiveArkivGates(opts?: {
   }
 }
 
-/**
- * Filecoin data-set tags carry the gate address but no chain. Probe each known
- * gate chain's contract for `name()`/`symbol()`; the chain that answers owns
- * the gate. Returns enriched copies (chain, kind, name, symbol, icon, cap).
- */
-export async function resolveUnknownChainGates(gates: LiveGate[], signal?: AbortSignal): Promise<LiveGate[]> {
-  const out: LiveGate[] = []
-  for (const g of gates) {
-    if (g.chain !== 0) { out.push(g); continue }
-    let resolved: LiveGate | null = null
-    for (const chainId of Object.keys(GATE_CHAIN_RPC).map(Number)) {
-      if (signal?.aborted) break
-      const candidate: LiveGate = { ...g, chain: chainId }
-      const [enriched] = await enrichGates([candidate], signal)
-      if (enriched && (enriched.name || enriched.symbol)) { resolved = enriched; break }
-    }
-    out.push(resolved ?? g)
-  }
-  return out
-}

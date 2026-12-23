@@ -410,13 +410,6 @@ export function buildLiveGateBodies(
 ): Body[] {
   const storageByGate = new Map((daos ?? []).map((d) => [d.gate.toLowerCase(), d]))
   const satellitesByGate = agentsByGate(agents)
-  // Union: a gate with Haven-tagged Filecoin sets but no Arkiv entities yet
-  // is still part of the protocol's storage reality, so it gets a body too.
-  const known = new Set(liveGates.map((g) => g.gate.toLowerCase()))
-  const filecoinOnly: LiveGate[] = (daos ?? [])
-    .filter((d) => !known.has(d.gate.toLowerCase()))
-    .map((d) => ({ gate: d.gate.toLowerCase(), chain: 0, entities: 0, groups: {}, threshold: null, name: null, symbol: null, image: null, marketCapUsd: null }))
-  liveGates = [...liveGates, ...filecoinOnly]
   const maxBytes = Math.max(1, ...liveGates.map((g) => Number(storageByGate.get(g.gate.toLowerCase())?.bytes ?? 0)))
   const maxCap = Math.max(1, ...liveGates.map((g) => g.marketCapUsd ?? 0))
   const LIVE_LANES = LANES
@@ -429,7 +422,7 @@ export function buildLiveGateBodies(
       k.includes('.video') ? 'videos' : k.includes('.audio') ? 'audio files' : k.includes('.file') ? 'files' : k
     const groups = Object.entries(g.groups).map(([k, v]) => `${v} ${groupLabel(k)}`).join(' · ')
     const rows: BodyDetail['rows'] = [
-      { label: 'Contract', value: g.gate, mono: true, note: g.chain ? (CHAIN_NAME[g.chain] ?? `Chain ${g.chain}`) : 'Chain not in Filecoin tag — resolving from contract' },
+      { label: 'Contract', value: g.gate, mono: true, note: CHAIN_NAME[g.chain] ?? `Chain ${g.chain}` },
       { label: 'Capitalisation', value: formatUsd(g.marketCapUsd ?? 0), note: g.marketCapUsd ? 'Market source · price is not an on-chain fact' : 'Not trading — capitalisation is zero' },
       { label: 'Posted on Arkiv', value: g.entities.toLocaleString('en-US'), note: groups || 'Stored on Filecoin; nothing posted on Arkiv yet' },
       { label: 'Gate threshold', value: String(g.threshold ?? '—'), note: 'Read from the entities themselves' },
