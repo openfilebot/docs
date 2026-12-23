@@ -277,3 +277,24 @@ export async function loadLiveArkivGates(opts?: {
     return cached?.value ?? null
   }
 }
+
+/**
+ * Filecoin data-set tags carry the gate address but no chain. Probe each known
+ * gate chain's contract for `name()`/`symbol()`; the chain that answers owns
+ * the gate. Returns enriched copies (chain, kind, name, symbol, icon, cap).
+ */
+export async function resolveUnknownChainGates(gates: LiveGate[], signal?: AbortSignal): Promise<LiveGate[]> {
+  const out: LiveGate[] = []
+  for (const g of gates) {
+    if (g.chain !== 0) { out.push(g); continue }
+    let resolved: LiveGate | null = null
+    for (const chainId of Object.keys(GATE_CHAIN_RPC).map(Number)) {
+      if (signal?.aborted) break
+      const candidate: LiveGate = { ...g, chain: chainId }
+      const [enriched] = await enrichGates([candidate], signal)
+      if (enriched && (enriched.name || enriched.symbol)) { resolved = enriched; break }
+    }
+    out.push(resolved ?? g)
+  }
+  return out
+}

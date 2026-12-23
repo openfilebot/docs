@@ -3,7 +3,7 @@ import Scene from './Scene.tsx'
 import { buildLiveGateBodies, type LiveGate, axisLabel, type Axis, type Body } from '../../../lib/atlas.ts'
 import type { AgentRecord, DaoStorageRecord, GatePayerRecord } from '../../../lib/attribution.ts'
 import { pulseAll, pendingPulses, type ChainPulse } from '../../../lib/live.ts'
-import { loadLiveArkivGates, type ArkivLiveSnapshot } from '../../../lib/arkiv-live.ts'
+import { loadLiveArkivGates, resolveUnknownChainGates, type ArkivLiveSnapshot } from '../../../lib/arkiv-live.ts'
 import { loadLiveHavenStorage } from '../../../lib/storage-live.ts'
 import { loadLiveAgentsForDaos } from '../../../lib/agents-live.ts'
 import type { MarketQuote } from '../../../lib/market.ts'
@@ -129,6 +129,7 @@ export default function Atlas({
     devnet: initialDeployments?.devnet?.agents ?? [],
   }))
 
+  const [resolvedStorageGates, setResolvedStorageGates] = useState<LiveGate[]>([])
   const arkivGates = liveArkiv?.gates ?? initialArkivGates
   const havenDaos = liveStorage[network].daos
   const activeAgents = liveAgents[network]
@@ -192,6 +193,27 @@ export default function Atlas({
 
     return () => ctrl.abort()
   }, [])
+
+  /* ── Resolve chains for Filecoin-only gates (tag has address, no chain) ── */
+  const storageGateKey = useMemo(
+    () => havenDaos.map((d) => d.gate.toLowerCase()).sort().join(','),
+    [havenDaos],
+  )
+  useEffect(() => {
+    const known = new Set((arkivGates ?? []).map((g) => g.gate.toLowerCase()))
+    const missing = storageGateKey
+      ? storageGateKey.split(',').filter((gate) => gate && !known.has(gate))
+      : []
+    if (missing.length === 0) return
+    const ctrl = new AbortController()
+    void resolveUnknownChainGates(
+      missing.map((gate) => ({ gate, chain: 0, entities: 0, groups: {}, threshold: null, name: null, symbol: null, image: null, marketCapUsd: null })),
+      ctrl.signal,
+    ).then((resolved) => {
+      if (!ctrl.signal.aborted) setResolvedStorageGates(resolved.filter((g) => g.chain !== 0))
+    })
+    return () => ctrl.abort()
+  }, [storageGateKey, arkivGates])
 
   /* ── Runtime lazy-loading: Filecoin Warm Storage Haven sets ─────────── */
   const publishersKey = useMemo(
@@ -297,8 +319,12 @@ export default function Atlas({
   // them rather than replacing them, so a body keeps its identity, its artwork
   // and its lane, and only its size changes.
   const bodies = useMemo(
-    () => buildLiveGateBodies(arkivGates ?? [], havenDaos, axis, activeAgents),
-    [havenDaos, activeAgents, arkivGates, axis],
+    () =>
+      buildLiveGateBodies(
+        [...(arkivGates ?? []), ...resolvedStorageGates.filter((r) => !(arkivGates ?? []).some((g) => g.gate.toLowerCase() === r.gate.toLowerCase()))],
+        havenDaos, axis, activeAgents,
+      ),
+    [havenDaos, activeAgents, arkivGates, resolvedStorageGates, axis],
   )
 
   const { visiblePlanets, visibleRobotsByParent, visible, visibleRobotCount } = useMemo(() => {

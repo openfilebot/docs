@@ -243,3 +243,12 @@ test('swrRead deduplicates concurrent calls, serves fresh cache, and preserves s
   assert.deepEqual(fallback, { count: 7 })
 })
 
+
+test('buildLiveGateBodies never labels an unresolved gate Chain 0', () => {
+  const bodies = buildLiveGateBodies([], [{ gate: USDC_GATE, bytes: '100', dataSets: 1, uploaders: 1, providers: 1 }], 'storage', [])
+  const planet = bodies.find((b) => b.gate === USDC_GATE)
+  assert.ok(planet)
+  const note = planet.detail.rows.find((r) => r.label === 'Contract')?.note ?? ''
+  assert.doesNotMatch(note, /Chain 0/)
+  assert.match(note, /resolving/i)
+})

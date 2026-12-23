@@ -429,7 +429,7 @@ export function buildLiveGateBodies(
       k.includes('.video') ? 'videos' : k.includes('.audio') ? 'audio files' : k.includes('.file') ? 'files' : k
     const groups = Object.entries(g.groups).map(([k, v]) => `${v} ${groupLabel(k)}`).join(' · ')
     const rows: BodyDetail['rows'] = [
-      { label: 'Contract', value: g.gate, mono: true, note: CHAIN_NAME[g.chain] ?? `Chain ${g.chain}` },
+      { label: 'Contract', value: g.gate, mono: true, note: g.chain ? (CHAIN_NAME[g.chain] ?? `Chain ${g.chain}`) : 'Chain not in Filecoin tag — resolving from contract' },
       { label: 'Capitalisation', value: formatUsd(g.marketCapUsd ?? 0), note: g.marketCapUsd ? 'Market source · price is not an on-chain fact' : 'Not trading — capitalisation is zero' },
       { label: 'Posted on Arkiv', value: g.entities.toLocaleString('en-US'), note: groups || 'Stored on Filecoin; nothing posted on Arkiv yet' },
       { label: 'Gate threshold', value: String(g.threshold ?? '—'), note: 'Read from the entities themselves' },
