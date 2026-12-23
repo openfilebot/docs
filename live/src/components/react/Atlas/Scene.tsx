@@ -130,45 +130,19 @@ function Rig({
    inside so it reads as contained rather than solid.
    ──────────────────────────────────────────────────────────────────────────── */
 function Void() {
-  const rim = useRef<THREE.Mesh>(null)
-  const inner = useRef<THREE.Mesh>(null)
-
-  useFrame(({ clock }) => {
-    const t = clock.elapsedTime
-    if (inner.current) {
-      const s = 1 + Math.sin(t * 0.5) * 0.035
-      inner.current.scale.setScalar(s)
-    }
-    if (rim.current) rim.current.rotation.y = t * 0.06
-  })
-
+  // The centre is a point, not a planet: the archive belongs to none of
+  // the bodies around it, so it gets a small matte marker and one
+  // hairline ring — enough to orbit around, nothing to compete with
+  // the bodies that carry the data.
   return (
     <group>
       <mesh raycast={NO_PICK}>
-        <sphereGeometry args={[3.1, 64, 64]} />
-        <meshStandardMaterial color="#1a0f3b" roughness={0.35} metalness={0.68} />
-      </mesh>
-
-      <mesh ref={inner} scale={1} raycast={NO_PICK}>
-        <sphereGeometry args={[3.32, 48, 48]} />
-        <meshBasicMaterial
-          color="#ff2e93"
-          transparent
-          opacity={0.22}
-          blending={THREE.AdditiveBlending}
-          side={THREE.BackSide}
-          depthWrite={false}
-        />
-      </mesh>
-
-      {/* Equatorial Y2K cyber rings — Hyper-Berry & Laser Cyan */}
-      <mesh ref={rim} rotation={[Math.PI / 2, 0, 0]} raycast={NO_PICK}>
-        <torusGeometry args={[3.42, 0.028, 8, 160]} />
-        <meshBasicMaterial color="#00e5ff" toneMapped={false} />
+        <sphereGeometry args={[0.55, 32, 32]} />
+        <meshStandardMaterial color="#232323" roughness={0.9} metalness={0} />
       </mesh>
       <mesh rotation={[Math.PI / 2, 0, 0]} raycast={NO_PICK}>
-        <torusGeometry args={[4.5, 0.014, 6, 160]} />
-        <meshBasicMaterial color="#ffd400" transparent opacity={0.5} toneMapped={false} />
+        <torusGeometry args={[1.5, 0.008, 6, 128]} />
+        <meshBasicMaterial color="#ffffff" transparent opacity={0.35} />
       </mesh>
     </group>
   )
@@ -838,7 +812,6 @@ export default function Scene({
       <ambientLight intensity={0.92} />
       <directionalLight position={[24, 34, 18]} intensity={2.15} color="#fff7d6" />
       <directionalLight position={[-28, -14, -20]} intensity={0.88} color="#00e5ff" />
-      <pointLight position={[0, 0, 0]} intensity={38} distance={50} decay={2} color="#ff2e93" />
 
       <Starfield count={quality === 'high' ? 900 : 380} />
       <Lanes bodies={bodies} />
@@ -870,7 +843,7 @@ export default function Scene({
 
       {quality === 'high' && (
         <EffectComposer>
-          <Bloom intensity={0.42} luminanceThreshold={0.62} luminanceSmoothing={0.24} mipmapBlur radius={0.55} />
+          <Bloom intensity={0.18} luminanceThreshold={0.8} luminanceSmoothing={0.2} mipmapBlur radius={0.4} />
           <Vignette eskil={false} offset={0.3} darkness={0.6} />
         </EffectComposer>
       )}
