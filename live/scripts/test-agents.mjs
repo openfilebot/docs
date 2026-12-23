@@ -4,7 +4,6 @@ import { crossReferenceAgents, agentsByGate } from '../src/lib/attribution.ts'
 import { cacheSet, swrRead } from '../src/lib/runtime-cache.ts'
 import {
   ROBOT_STEEL_HUE,
-  buildDaoBodies,
   buildLiveGateBodies,
   positionAtAngle,
 } from '../src/lib/atlas.ts'
@@ -190,32 +189,9 @@ test('buildLiveGateBodies attaches volumetric steel robot satellites on inclined
   }
 })
 
-test('buildDaoBodies also attaches robots to matching candidate gates', () => {
-  const daos = [
-    {
-      gate: FORGOTTEN_RUNES_GATE,
-      bytes: '1251519712',
-      dataSets: 1,
-      uploaders: 1,
-      providers: 1,
-      payers: [{ payer: HERALD_WALLET, bytes: '1251519712', dataSets: 1 }],
-    },
-  ]
-  const agents = crossReferenceAgents(daos, [
-    { tokenId: '11265', owner: HERALD_WALLET, tokenURI: 'ipfs://x', name: 'Herald' },
-  ])
-  const bodies = buildDaoBodies({
-    facts: new Map(),
-    quotes: new Map(),
-    uploaders: [],
-    daos,
-    agents,
-    axis: 'storage',
-  })
-  const robots = bodies.filter((b) => b.kind === 'robot')
-  assert.equal(robots.length, 1)
-  assert.equal(robots[0].parentId, 'forgotten-runes')
-  assert.equal(robots[0].label, 'Herald')
+test('buildLiveGateBodies creates a body for USDC loaded from on-chain entities', () => {
+  const bodies = buildLiveGateBodies([{ gate: USDC_GATE, chain: 11155111, entities: 20, groups: { 'haven.audio.full': 20 }, threshold: 1, name: 'USDC', symbol: 'USDC', image: null, marketCapUsd: 1 }], [], 'capitalisation', [])
+  assert.ok(bodies.some((b) => b.gate === USDC_GATE && b.label === 'USDC'))
 })
 
 test('swrRead deduplicates concurrent calls, serves fresh cache, and preserves stale value on failure', async () => {

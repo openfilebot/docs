@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { GATES, type GateSpec } from '../../../lib/chains.ts'
-import { lazyLoadCollectionQuotes } from '../../../lib/market.ts'
+import { gateSpecFromLive, type GateSpec } from '../../../lib/chains.ts'
+import { loadLiveArkivGates } from '../../../lib/arkiv-live.ts'
 import {
   acquireLink,
   formatBalance,
@@ -13,7 +13,7 @@ import {
  * PATH A — THE READER'S CHECK
  *
  * A reader pastes an address and this reports, against live chain state, exactly
- * which of the sixteen candidate gates that address already clears — and, on the
+ * which of the live on-chain gates that address already clears — and, on the
  * publisher path, whether it holds the FIL and USDFC that publishing requires.
  *
  * ── Why an address field and not a wallet button ─────────────────────────────
@@ -61,10 +61,9 @@ function focusFromLocation(): string | null {
   const fromQuery = new URLSearchParams(location.search).get('gate')
   const fromHash = location.hash.replace(/^#/, '')
   const candidate = fromQuery ?? fromHash
-  return candidate && bySlug.has(candidate) ? candidate : null
+  return candidate
 }
 
-const bySlug = new Map(GATES.map((gate) => [gate.slug, gate]))
 
 function shorten(address: string): string {
   return `${address.slice(0, 6)}…${address.slice(-4)}`
@@ -95,24 +94,14 @@ export default function EligibilityCheck({ focus: override = null, identities = 
   const inputRef = useRef<HTMLInputElement>(null)
   const resultsRef = useRef<HTMLDivElement>(null)
 
+  const [gates, setGates] = useState<GateSpec[]>([])
+  const bySlug = useMemo(() => new Map(gates.map((g) => [g.slug, g])), [gates])
   useEffect(() => {
     const ctrl = new AbortController()
-    void lazyLoadCollectionQuotes({
-      signal: ctrl.signal,
-      onQuote: (quote) => {
-        if (ctrl.signal.aborted) return
-        setLiveIdentities((prev) => {
-          const next = new Map(prev)
-          next.set(quote.slug, {
-            slug: quote.slug,
-            image: quote.image,
-            owners: quote.owners ?? null,
-            supply: quote.totalSupply ?? null,
-          })
-          return next
-        })
-      },
-    })
+    void loadLiveArkivGates({ signal: ctrl.signal, onUpdate: (snap) => {
+      if (ctrl.signal.aborted) return
+      setGates(snap.gates.map((g) => gateSpecFromLive(g)).filter((g): g is GateSpec => Boolean(g)))
+    }})
     return () => ctrl.abort()
   }, [])
 
@@ -128,7 +117,7 @@ export default function EligibilityCheck({ focus: override = null, identities = 
       setAddress(clean)
 
       try {
-        setHoldings(await readHoldings(clean))
+        setHoldings(await readHoldings(clean, gates))
         setState('done')
       } catch (cause) {
         setHoldings(null)
@@ -136,7 +125,7 @@ export default function EligibilityCheck({ focus: override = null, identities = 
         setState('error')
       }
     },
-    [],
+    [gates],
   )
 
   const forget = () => {
@@ -170,7 +159,7 @@ export default function EligibilityCheck({ focus: override = null, identities = 
       if (b.gate.slug === focus) return 1
       return 0
     })
-  }, [holdings, focus])
+  }, [holdings, focus, bySlug])
 
   // Three groups, not a pass/fail list. What the address can open is the answer;
   // what it could join next is an invitation; what could not be read is neither.
@@ -299,9 +288,7 @@ export default function EligibilityCheck({ focus: override = null, identities = 
                                 {holding.name ? humanise(holding.name) : gate.slug}
                               </h4>
                               <p className="threshold-grant-meta">
-                                <span className="label threshold-grant-constellation">
-                                  {gate.constellation}
-                                </span>
+                                <span className="label threshold-grant-constellation">{gate.address}</span>
                                 {art?.owners && (
                                   <span className="threshold-grant-owners">
                                     {art.owners.toLocaleString('en-US')} holders
@@ -317,7 +304,6 @@ export default function EligibilityCheck({ focus: override = null, identities = 
                             asks for <span className="tnum">{gate.threshold.toLocaleString('en-US')}</span>.
                           </p>
 
-                          <p className="threshold-grant-note">{gate.premise}</p>
                         </li>
                       )
                     })}
@@ -376,7 +362,7 @@ export default function EligibilityCheck({ focus: override = null, identities = 
                     Not yet — but the door is not locked to you
                   </h3>
                   <p className="threshold-granted-next">
-                    This address does not hold any of the sixteen assets yet, which is simply where
+                    This address does not hold any of the live gate assets yet, which is simply where
                     everyone starts. Pick a community whose work you actually care about, acquire what
                     it gates on, and run this check again. There is no application and no waiting
                     list: the balance is the whole requirement, and it counts the moment it settles.

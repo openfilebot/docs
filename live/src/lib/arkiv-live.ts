@@ -46,6 +46,7 @@ const gateTokenAbi = parseAbi([
   'function name() view returns (string)',
   'function symbol() view returns (string)',
   'function contractURI() view returns (string)',
+  'function decimals() view returns (uint8)',
 ])
 
 const CACHE_KEY = 'arkiv:gates:v1'
@@ -156,13 +157,16 @@ async function enrichGates(gates: LiveGate[], signal?: AbortSignal): Promise<Liv
             { address: g.gate as Address, abi: gateTokenAbi, functionName: 'name' as const },
             { address: g.gate as Address, abi: gateTokenAbi, functionName: 'symbol' as const },
             { address: g.gate as Address, abi: gateTokenAbi, functionName: 'contractURI' as const },
+            { address: g.gate as Address, abi: gateTokenAbi, functionName: 'decimals' as const },
           ]),
           allowFailure: true,
         })
         list.forEach((g, idx) => {
-          const nameRes = results[idx * 3]
-          const symRes = results[idx * 3 + 1]
-          const uriRes = results[idx * 3 + 2]
+          const nameRes = results[idx * 4]
+          const symRes = results[idx * 4 + 1]
+          const uriRes = results[idx * 4 + 2]
+          const decRes = results[idx * 4 + 3]
+          g.kind = decRes?.status === 'success' ? 'token' : 'collection'
           if (nameRes?.status === 'success' && typeof nameRes.result === 'string') g.name = nameRes.result
           if (symRes?.status === 'success' && typeof symRes.result === 'string') g.symbol = symRes.result
           contractUris.set(

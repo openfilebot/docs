@@ -1,26 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Scene from './Scene.tsx'
-import {
-  buildDaoBodies,
-  buildLiveGateBodies,
-  type LiveGate,
-  CONSTELLATIONS,
-  axisLabel,
-  type Axis,
-  type Body,
-  type Constellation,
-} from '../../../lib/atlas.ts'
+import { buildLiveGateBodies, type LiveGate, axisLabel, type Axis, type Body } from '../../../lib/atlas.ts'
 import type { AgentRecord, DaoStorageRecord, GatePayerRecord } from '../../../lib/attribution.ts'
-import { readGateFacts, pulseAll, pendingPulses, type ChainPulse, type GateFacts } from '../../../lib/live.ts'
+import { pulseAll, pendingPulses, type ChainPulse } from '../../../lib/live.ts'
 import { loadLiveArkivGates, type ArkivLiveSnapshot } from '../../../lib/arkiv-live.ts'
 import { loadLiveHavenStorage } from '../../../lib/storage-live.ts'
 import { loadLiveAgentsForDaos } from '../../../lib/agents-live.ts'
-import {
-  fetchTokenQuotes,
-  indexQuotes,
-  lazyLoadCollectionQuotes,
-  type MarketQuote,
-} from '../../../lib/market.ts'
+import type { MarketQuote } from '../../../lib/market.ts'
 import { bytesInline, integer } from '../../../lib/format.ts'
 import { currentNetwork, onNetworkChange, type Network } from '../../../lib/network.ts'
 
@@ -155,11 +141,9 @@ export default function Atlas({
   const uploaders: UploaderRow[] = initialDeployments?.[network]?.uploaders ?? []
 
   const [axis, setAxis] = useState<Axis>('capitalisation')
-  const [facts, setFacts] = useState<Map<string, GateFacts>>(new Map())
-  const [quotes, setQuotes] = useState<Map<string, MarketQuote>>(() => indexQuotes(collectionQuotes))
   const [pulses, setPulses] = useState<ChainPulse[]>(() => pendingPulses())
   const [selectedId, setSelectedId] = useState<string | null>(null)
-  const [filter, setFilter] = useState<Constellation | null>(null)
+  const [filter, setFilter] = useState<string | null>(null)
   const [hover, setHover] = useState<{ body: Body; x: number; y: number } | null>(null)
   const [query, setQuery] = useState('')
   const [briefed, setBriefed] = useState(true)
@@ -204,18 +188,6 @@ export default function Atlas({
       },
     }).finally(() => {
       if (!ctrl.signal.aborted) setArkivSettled(true)
-    })
-
-    void lazyLoadCollectionQuotes({
-      signal: ctrl.signal,
-      onQuote: (quote) => {
-        if (ctrl.signal.aborted) return
-        setQuotes((current) => {
-          const merged = new Map(current)
-          merged.set(quote.slug, quote)
-          return merged
-        })
-      },
     })
 
     return () => ctrl.abort()
@@ -278,22 +250,7 @@ export default function Atlas({
   useEffect(() => {
     let cancelled = false
 
-    readGateFacts().then((next) => {
-      if (!cancelled) {
-        setFacts(next)
-        setReady(true)
-      }
-    })
-
-    fetchTokenQuotes().then((tokenQuotes) => {
-      if (cancelled || tokenQuotes.length === 0) return
-      setQuotes((current) => {
-        const merged = new Map(current)
-        for (const quote of tokenQuotes) merged.set(quote.slug, quote)
-        return merged
-      })
-    })
-
+    setReady(true)
     const runPulses = async () => {
       const next = await pulseAll(network === 'devnet' ? 'filecoinCalibration' : 'filecoin')
       if (!cancelled) setPulses(next)
@@ -340,22 +297,8 @@ export default function Atlas({
   // them rather than replacing them, so a body keeps its identity, its artwork
   // and its lane, and only its size changes.
   const bodies = useMemo(
-    () =>
-      arkivGates && arkivGates.length > 0
-        ? buildLiveGateBodies(arkivGates, havenDaos, axis, activeAgents, quotes)
-        : !arkivSettled && havenDaos.length === 0
-          ? []
-          : havenDaos.length > 0 && (!arkivGates || arkivGates.length === 0)
-            ? buildLiveGateBodies([], havenDaos, axis, activeAgents, quotes)
-            : buildDaoBodies({
-                facts,
-                quotes,
-                uploaders,
-                daos: havenDaos,
-                agents: activeAgents,
-                axis,
-              }),
-    [facts, quotes, uploaders, havenDaos, activeAgents, arkivGates, arkivSettled, axis],
+    () => buildLiveGateBodies(arkivGates ?? [], havenDaos, axis, activeAgents),
+    [havenDaos, activeAgents, arkivGates, axis],
   )
 
   const { visiblePlanets, visibleRobotsByParent, visible, visibleRobotCount } = useMemo(() => {
@@ -571,7 +514,7 @@ export default function Atlas({
             >
               All
             </button>
-            {CONSTELLATIONS.map((constellation) => (
+            {([] as string[]).map((constellation) => (
               <button
                 key={constellation}
                 type="button"

@@ -32,7 +32,6 @@
  * for a measurement.
  */
 
-import { GATES } from './chains.ts'
 
 export interface UploaderRecord {
   uploader: string
@@ -59,7 +58,7 @@ export interface CommunityStorage {
  * The join key is the gate token contract: haven-cli stamps every new
  * data set with source=haven and gate=<token contract>, and storage-live.ts
  * aggregates bytes per gate address live in the browser. That address is the same 0x that
- * keys GATES, so no payer guessing and no Arkiv dependency are involved.
+ * keys the gate contract address, so no payer guessing is involved.
  * Sets uploaded before the tag shipped carry no gate and are absent
  * here — unattributed, never assigned by hash.
  */
@@ -262,17 +261,14 @@ export function agentsByGate(agents: AgentRecord[] | undefined): Map<string, Gat
 }
 
 export function attributeByGate(records: DaoStorageRecord[]): Map<string, CommunityStorage> {
-  const slugByGate = new Map(GATES.map((g) => [g.address.toLowerCase(), g.slug]))
   const out = new Map<string, CommunityStorage>()
   for (const record of records ?? []) {
-    const slug = slugByGate.get(String(record.gate).toLowerCase())
-    if (!slug) continue
-    const entry = out.get(slug) ?? { bytes: 0, uploaders: 0, dataSets: 0, providers: 0 }
-    entry.bytes += Number(record.bytes)
-    entry.uploaders += record.uploaders
-    entry.dataSets += record.dataSets
-    entry.providers += record.providers
-    out.set(slug, entry)
+    const gate = String(record.gate).toLowerCase()
+    if (!gate) continue
+    const entry = out.get(gate) ?? { bytes: 0, uploaders: 0, dataSets: 0, providers: 0 }
+    entry.bytes += Number(record.bytes); entry.uploaders += record.uploaders
+    entry.dataSets += record.dataSets; entry.providers += record.providers
+    out.set(gate, entry)
   }
   return out
 }

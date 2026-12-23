@@ -12,7 +12,7 @@
  */
 
 import { createPublicClient, http, type Address, type PublicClient } from 'viem'
-import { ARKIV, CHAINS, GATES, ICP, type ChainKey } from './chains.ts'
+import { ARKIV, CHAINS, ICP, type ChainKey, type GateSpec } from './chains.ts'
 import { erc20Abi } from './fevm.ts'
 import { AOL } from './protocol.ts'
 
@@ -242,9 +242,9 @@ export interface GateFacts {
  * One multicall per chain reads name, symbol, decimals and totalSupply for every
  * gate on it. These are on-chain facts — the interface never hardcodes a supply.
  */
-export async function readGateFacts(): Promise<Map<string, GateFacts>> {
-  const byChain = new Map<ChainKey, typeof GATES[number][]>()
-  for (const gate of GATES) {
+export async function readGateFacts(gates: readonly GateSpec[]): Promise<Map<string, GateFacts>> {
+  const byChain = new Map<ChainKey, GateSpec[]>()
+  for (const gate of gates) {
     const list = byChain.get(gate.chain) ?? []
     list.push(gate)
     byChain.set(gate.chain, list)

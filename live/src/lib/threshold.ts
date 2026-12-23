@@ -3,7 +3,7 @@
  *
  * Haven's entire authorisation model is one question: does this address hold at
  * least N of the gating asset? That question is a public `eth_call`, so this
- * module answers it for real, for all sixteen candidate gates, against live
+ * module answers it for real, for every live on-chain gate, against live
  * mainnet state.
  *
  * ── Why there is no library in here ──────────────────────────────────────────
@@ -31,7 +31,6 @@ import {
   ARKIV,
   ARKIV_GAS,
   CHAINS,
-  GATES,
   SELECTOR,
   STORAGE,
   type ChainKey,
@@ -54,8 +53,7 @@ const MARKET_SLUG: Partial<Record<ChainKey, string>> = {
  * Where a reader actually acquires the asset that opens an archive.
  *
  * Collections resolve by contract address rather than by OpenSea's collection
- * slug: the slug is editorial, changes without notice, and would need
- * hand-maintaining for sixteen communities. The contract address is the same
+ * slug: the slug is editorial, changes without notice, and would need hand-maintaining. The contract address is the same
  * identifier the gate itself uses, so the link cannot drift from the gate.
  */
 export function acquireLink(gate: GateSpec): { href: string; venue: string } {
@@ -172,7 +170,7 @@ function decodeString(hex: string | undefined): string | null {
  */
 export async function readHoldings(
   address: string,
-  gates: readonly GateSpec[] = GATES,
+  gates: readonly GateSpec[],
 ): Promise<Holding[]> {
   if (!isAddress(address)) throw new Error('Not a valid address')
 

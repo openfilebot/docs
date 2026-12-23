@@ -243,218 +243,42 @@ export const ERC8004 = {
   addressExplorer: (address: string) => `https://sepolia.etherscan.io/address/${address}`,
 } as const
 
-/* ────────────────────────────────────────────────────────────────────────────
-   THE ROSTER — candidate gates
-
-   Every entry is a real, public, verified contract: each one answered name(),
-   symbol() and totalSupply() from a public node before it was committed here.
-
-   Read this as a roster of CANDIDATES, not of tenants. None of these communities
-   has been signed up, and the interface never implies otherwise — what the index
-   shows is which real contracts already satisfy the holding criteria, and what an
-   archive locked by each would be worth to open.
-
-   The selection is deliberately niche. Putting a household-name collection on
-   this list would be the least credible thing the design could do: those projects
-   plainly do not run encrypted archives, and asserting they might would cost more
-   trust than the recognition is worth. Every community below is small, real, and
-   already in the business of producing or holding material worth keeping —
-   animation, lore, on-chain art, member media, governance evidence.
-
-   What is deliberately absent: infrastructure assets. FIL, ETH, OP and ICP are
-   networks Haven runs on, not communities that keep archives. They are measured
-   by operation — block height, round-trip, epoch — never by market value, because
-   their price has no bearing on whether an archive holds.
-
-   `threshold` is the gate parameter HAVEN applies — how much of the asset a
-   reader must hold to derive a key. It is our parameter, not a policy any of
-   these projects has adopted. Everything else is read live: name, symbol, supply
-   and decimals from the contract; capitalisation from the market.
-   ──────────────────────────────────────────────────────────────────────────── */
-
 export interface GateSpec {
-  /** Stable slug, used for routing and view-transition names. */
+  /** Derived slug: `<chainId>-<lowercase address>`. Never hand-curated. */
   slug: string
   address: string
   chain: ChainKey
+  chainId: number
   kind: 'collection' | 'token'
-  /** Units of the asset a reader must hold to derive a key. */
+  /** Units of the asset a reader must hold, as reported on-chain / on Arkiv entities. */
   threshold: number
-  /** Editorial one-liner: what a community like this would keep in an archive. */
-  premise: string
-  /** Constellation the community belongs to — used for index grouping. */
-  constellation: 'Lore' | 'Art' | 'Culture' | 'Governance'
 }
 
-export const GATES: readonly GateSpec[] = [
-  /* ── Lore: communities whose output IS media ─────────────────────────── */
-  {
-    slug: 'forgotten-runes',
-    address: '0x521f9C7505005CFA19A8E5786a9c3c9c9F5e6f42',
-    chain: 'ethereum',
-    kind: 'collection',
-    threshold: 1,
-    premise:
-      'A cult that produces its own animation, lore and serialised film. Masters, stems and unreleased cuts are exactly the material that should never sit on a platform.',
-    constellation: 'Lore',
-  },
-  {
-    slug: 'chain-runners',
-    address: '0x97597002980134beA46250Aa0510C9B90d87A587',
-    chain: 'ethereum',
-    kind: 'collection',
-    threshold: 1,
-    premise:
-      'On-chain characters with a written world around them. The canon is community-authored, which makes the question of where it lives a governance question.',
-    constellation: 'Lore',
-  },
-  {
-    slug: 'mfers',
-    address: '0x79FCDEF22feeD20eDDacbB2587640e45491b757f',
-    chain: 'ethereum',
-    kind: 'collection',
-    threshold: 1,
-    premise:
-      'A CC0 culture that generates more derivative work than any single site could host. An archive its holders control is the only stable copy.',
-    constellation: 'Lore',
-  },
-  {
-    slug: 'opepen',
-    address: '0x6339e5E072086621540D0362C4e3Cea0d643E114',
-    chain: 'ethereum',
-    kind: 'collection',
-    threshold: 1,
-    premise:
-      'A long-running set release with process, revisions and correspondence behind it — the parts of an artwork that usually vanish.',
-    constellation: 'Lore',
-  },
+export function gateSlug(chainId: number, address: string): string {
+  return `${chainId}-${address.toLowerCase()}`
+}
 
-  /* ── Art: the on-chain canon, and the people who hold it ─────────────── */
-  {
-    slug: 'autoglyphs',
-    address: '0xd4e4078ca3495DE5B1d4dB434BEbc5a986197782',
-    chain: 'ethereum',
-    kind: 'collection',
-    threshold: 1,
-    premise:
-      'Five hundred and twelve pieces of primary art-historical material. Provenance, scholarship and interviews belong with the holders, not with a gallery site.',
-    constellation: 'Art',
-  },
-  {
-    slug: 'blitmap',
-    address: '0x8d04a8c79cEB0889Bdd12acdF3Fa9D207eD3Ff63',
-    chain: 'ethereum',
-    kind: 'collection',
-    threshold: 1,
-    premise:
-      'Community-composed art with a documented authorship chain. The source files matter as much as the outputs.',
-    constellation: 'Art',
-  },
-  {
-    slug: 'terraforms',
-    address: '0x4E1f41613c9084FdB9E34E11fAE9412427480e56',
-    chain: 'ethereum',
-    kind: 'collection',
-    threshold: 1,
-    premise:
-      'Fully on-chain terrain with a deep technical record behind it. The writing about the work is as scarce as the work.',
-    constellation: 'Art',
-  },
-  {
-    slug: 'superrare',
-    address: '0xba5BDe662c17e2aDFF1075610382B9B691296350',
-    chain: 'ethereum',
-    kind: 'token',
-    threshold: 2500,
-    premise:
-      'A curation DAO sitting on two decades of artist material at full resolution — the masters, not the transcodes.',
-    constellation: 'Art',
-  },
+export function chainKeyForChainId(chainId: number): ChainKey | null {
+  const entry = Object.values(CHAINS).find((c) => c.id === chainId)
+  return entry ? entry.key : null
+}
 
-  /* ── Culture: social and creator communities ─────────────────────────── */
-  {
-    slug: 'fwb',
-    address: '0x35bD01FC9d6D5D81CA9E055Db88Dc49aa2c699A8',
-    chain: 'ethereum',
-    kind: 'token',
-    threshold: 75,
-    premise:
-      'A membership that has always been token-gated. Talks, sets and dinners recorded for members are the canonical case for an archive with a balance for a key.',
-    constellation: 'Culture',
-  },
-  {
-    slug: 'whale',
-    address: '0x9355372396e3F6daF13359B7b607a3374cc638e0',
-    chain: 'ethereum',
-    kind: 'token',
-    threshold: 500,
-    premise:
-      'A social token backed by a real collection. The archive has a story, and the story is worth more to members than to the public.',
-    constellation: 'Culture',
-  },
-  {
-    slug: 'rally',
-    address: '0xf1f955016EcbCd7321c7266BccFB96c68ea5E49b',
-    chain: 'ethereum',
-    kind: 'token',
-    threshold: 5000,
-    premise:
-      'Creator economies whose back catalogues outlived the platforms that hosted them. That is the failure this protocol exists to answer.',
-    constellation: 'Culture',
-  },
-  {
-    slug: 'audius',
-    address: '0x18aAA7115705e8be94bfFEBDE57Af9BFc265B998',
-    chain: 'ethereum',
-    kind: 'token',
-    threshold: 10000,
-    premise:
-      'Music, and the unreleased half of every catalogue. Stems and sessions are precisely what an artist will not upload anywhere.',
-    constellation: 'Culture',
-  },
-
-  /* ── Governance: DAOs with a record worth keeping ────────────────────── */
-  {
-    slug: 'nouns',
-    address: '0x9C8fF314C9Bc7F6e59A9d9225Fb22946427eDC03',
-    chain: 'ethereum',
-    kind: 'collection',
-    threshold: 1,
-    premise:
-      'One vote, one holder, and a treasury that has funded hundreds of things. The evidence of what it funded is a public good with a private half.',
-    constellation: 'Governance',
-  },
-  {
-    slug: 'juicebox',
-    address: '0x4554CC10898f92D45378b98D6D6c2dD54c687Fb2',
-    chain: 'ethereum',
-    kind: 'token',
-    threshold: 100000,
-    premise:
-      'The funding rail for hundreds of small treasuries. Every campaign leaves records its contributors have a claim on.',
-    constellation: 'Governance',
-  },
-  {
-    slug: 'kleros',
-    address: '0x93ED3FBe21207Ec2E8f2d3c3de6e058Cb73Bc04d',
-    chain: 'ethereum',
-    kind: 'token',
-    threshold: 25000,
-    premise:
-      'Dispute resolution runs on evidence. Evidence needs to be encrypted, addressable, and readable only by the panel.',
-    constellation: 'Governance',
-  },
-  {
-    slug: 'radicle',
-    address: '0x31c8EAcBFFdD875c74b94b077895Bd78CF1E64A3',
-    chain: 'ethereum',
-    kind: 'token',
-    threshold: 1000,
-    premise:
-      'Sovereign code collaboration — a project already committed to the premise that infrastructure should not be able to remove your work.',
-    constellation: 'Governance',
-  },
-] as const
+/** Build a gate spec from a live gate (Arkiv entity + contract reads). No static roster. */
+export function gateSpecFromLive(input: {
+  gate: string; chain: number; threshold?: number | string | null; kind?: 'collection' | 'token' | null
+}): GateSpec | null {
+  const chain = chainKeyForChainId(input.chain)
+  if (!chain) return null
+  const raw = typeof input.threshold === 'string' && input.threshold.startsWith('0x')
+    ? Number(BigInt(input.threshold)) : Number(input.threshold ?? 1)
+  return {
+    slug: gateSlug(input.chain, input.gate),
+    address: input.gate.toLowerCase(),
+    chain, chainId: input.chain,
+    kind: input.kind ?? 'token',
+    threshold: Number.isFinite(raw) && raw > 0 ? raw : 1,
+  }
+}
 
 /** Common ERC-20 / ERC-721 selectors. No ABI, no dependency, no bundle cost. */
 export const SELECTOR = {

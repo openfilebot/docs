@@ -6,8 +6,7 @@ import SectionHead from '../../components/SectionHead.astro'
 import Action from '../../components/Action.astro'
 import Explain from '../../components/Explain.astro'
 import EligibilityCheck from '../../components/react/threshold/EligibilityCheck.tsx'
-import { GATES, CHAINS, ARKIV } from '../../lib/chains.ts'
-import { acquireLink } from '../../lib/threshold.ts'
+import { ARKIV } from '../../lib/chains.ts'
 import '../../styles/threshold.css'
 
 /**
@@ -18,23 +17,11 @@ import '../../styles/threshold.css'
  * rather than in a glossary they would have to go and find.
  */
 
-const CONSTELLATIONS = ['Lore', 'Art', 'Culture', 'Governance'] as const
-
-const grouped = CONSTELLATIONS.map((constellation) => ({
-  constellation,
-  gates: GATES.filter((gate) => gate.constellation === constellation).map((gate) => ({
-    gate,
-    link: acquireLink(gate),
-    chain: CHAINS[gate.chain],
-  })),
-}))
-
-const SLUGS = GATES.map((gate) => gate.slug)
 ---
 
 <Base
   title="Read an archive — Start"
-  description="Join a community's archive: pick a community, acquire what it gates on, and check any address against all sixteen gates live on-chain."
+  description="Join a community's archive: pick a community, acquire what it gates on, and check any address against live on-chain gates."
 >
   <Masthead slot="masthead" current="threshold" />
 
@@ -95,7 +82,7 @@ const SLUGS = GATES.map((gate) => gate.slug)
     {/* ── Step 1 · pick a community ───────────────────────────────────────── */}
     <section class="act act-pad-tall" data-tone="stock" aria-labelledby="pick-title">
       <div class="act-body frame">
-        <SectionHead folio="1" running="Pick a community" annotation={`${GATES.length} candidates`} />
+        <SectionHead folio="1" running="Pick a community" annotation="Loaded live on-chain" />
 
         <h2 class="statement-headline optical-hang" id="pick-title">
           <span class="mask-line" data-reveal><span>Start with work you</span></span>
@@ -117,76 +104,13 @@ const SLUGS = GATES.map((gate) => gate.slug)
         <p class="threshold-arrival threshold-mainnet-only" data-reveal>
           <span class="label label-seal">Mainnet only</span>
           <span>
-            You have devnet selected. These sixteen communities exist on Ethereum mainnet and have no
+            You have devnet selected. Live gate communities exist on their own chains and have no
             test-network equivalent, so the roster and the gate check below are mainnet either way.
             Devnet changes storage and publishing, not who exists.
           </span>
         </p>
 
-        {
-          grouped.map((group, groupIndex) => (
-            <div class="gate-group" data-reveal style={`--delay: ${140 + groupIndex * 50}ms`}>
-              <h3 class="gate-group-head">
-                <span class="label label-seal">{group.constellation}</span>
-                <span class="label">{group.gates.length}</span>
-              </h3>
-
-              <ul class="gate-grid">
-                {group.gates.map(({ gate, link, chain }) => (
-                  <li class="gate-card" id={gate.slug} data-gate-slug={gate.slug}>
-                    <div class="gate-card-head">
-                      <img
-                        class="gate-mark"
-                        data-gate-mark={gate.slug}
-                        alt=""
-                        width="34"
-                        height="34"
-                        loading="lazy"
-                        decoding="async"
-                        hidden
-                      />
-                      <div>
-                        <h4 class="gate-name">{gate.slug}</h4>
-                        <p class="gate-requirement label">
-                          Hold {gate.threshold.toLocaleString('en-US')}{' '}
-                          {gate.kind === 'collection' ? 'from the collection' : 'tokens'}
-                        </p>
-                      </div>
-                    </div>
-
-                    <p class="gate-premise">{gate.premise}</p>
-
-                    <dl class="gate-facts">
-                      <div>
-                        <dt class="label">Contract</dt>
-                        <dd class="addr">{gate.address}</dd>
-                      </div>
-                      <div data-gate-floor-wrap={gate.slug} hidden>
-                        <dt class="label">Cheapest listed</dt>
-                        <dd class="tnum" data-gate-floor={gate.slug}>—</dd>
-                      </div>
-                    </dl>
-
-                    <div class="gate-actions">
-                      <a class="gate-acquire" href={link.href} target="_blank" rel="noreferrer noopener">
-                        Acquire on {link.venue}
-                        <span aria-hidden="true"> ↗</span>
-                      </a>
-                      <a
-                        class="gate-verify"
-                        href={chain.explorerAddress(gate.address)}
-                        target="_blank"
-                        rel="noreferrer noopener"
-                      >
-                        Verify
-                      </a>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))
-        }
+        <ul class="gate-grid" id="live-gate-roster"><li class="gate-card">Loading live gates from Arkiv and gate contracts…</li></ul>
 
         <div data-reveal>
           <Explain term="Why does the price differ so much between these?">
@@ -214,7 +138,7 @@ const SLUGS = GATES.map((gate) => gate.slug)
 
         <p class="lede" data-reveal style="--delay: 100ms">
           Paste an address — yours, or one you are curious about. This reads <code>balanceOf</code> at
-          all {GATES.length} gate contracts and compares each result to what that gate requires. It is
+          all live gate contracts and compares each result to what that gate requires. It is
           the same question <code>icp-vetkd-canister</code> asks before it derives a key.
         </p>
 
@@ -329,89 +253,35 @@ const SLUGS = GATES.map((gate) => gate.slug)
   <Footer />
 </Base>
 
-<script is:inline define:vars={{ SLUGS }}>
-  /**
-   * Resolve a deep link from the index.
-   *
-   * This has to run in the browser: the page is statically prerendered, so the
-   * query string does not exist at build time and reading it server-side would
-   * silently do nothing for every real visitor.
-   */
+<script is:inline>
   const applyGateFocus = () => {
-    const arrival = document.getElementById('arrival')
-    if (!arrival) return
-
-    const params = new URLSearchParams(location.search)
-    const candidate = params.get('gate') ?? location.hash.replace(/^#/, '')
-
-    for (const card of document.querySelectorAll('.gate-card[data-focus]')) {
-      card.removeAttribute('data-focus')
-    }
-
-    // Only a slug already in the roster is honoured, so the parameter cannot
-    // introduce a community the page does not know about.
-    if (!candidate || !SLUGS.includes(candidate)) {
-      arrival.hidden = true
-      return
-    }
-
-    const name = arrival.querySelector('[data-arrival-name]')
-    const jump = arrival.querySelector('[data-arrival-jump]')
-    if (name) name.textContent = candidate
-    if (jump) jump.setAttribute('href', '#' + candidate)
-    arrival.hidden = false
-
-    const card = document.getElementById(candidate)
-    if (card) card.setAttribute('data-focus', 'true')
+    const arrival = document.getElementById('arrival'); if (!arrival) return
+    const candidate = new URLSearchParams(location.search).get('gate') ?? location.hash.replace(/^#/, '')
+    if (!candidate || !document.getElementById(candidate)) { arrival.hidden = true; return }
+    const name = arrival.querySelector('[data-arrival-name]'); const jump = arrival.querySelector('[data-arrival-jump]')
+    if (name) name.textContent = candidate; if (jump) jump.setAttribute('href', '#' + candidate); arrival.hidden = false
   }
-
-  applyGateFocus()
-  document.addEventListener('astro:page-load', applyGateFocus)
+  applyGateFocus(); document.addEventListener('astro:page-load', applyGateFocus)
 </script>
 
 <script>
-  import { fetchTokenQuotes, lazyLoadCollectionQuotes, type MarketQuote } from '../../lib/market.ts'
-
-  let controller: AbortController | null = null
-
-  function paintQuote(quote: MarketQuote) {
-    if (quote.image) {
-      const img = document.querySelector<HTMLImageElement>(`[data-gate-mark="${quote.slug}"]`)
-      if (img) {
-        img.src = quote.image
-        img.hidden = false
+  import { loadLiveArkivGates } from '../../lib/arkiv-live.ts'
+  import { gateSpecFromLive, CHAINS } from '../../lib/chains.ts'
+  import { acquireLink } from '../../lib/threshold.ts'
+  async function renderRoster() {
+    const el = document.getElementById('live-gate-roster'); if (!el) return
+    await loadLiveArkivGates({ onUpdate: (snap) => {
+      const specs = snap.gates.map((g) => ({ live: g, spec: gateSpecFromLive(g) })).filter((x) => x.spec)
+      el.innerHTML = specs.length ? '' : '<li class="gate-card">No live gates found on-chain yet.</li>'
+      for (const { live, spec } of specs) {
+        if (!spec) continue
+        const link = acquireLink(spec); const chain = CHAINS[spec.chain]
+        const li = document.createElement('li'); li.className = 'gate-card'; li.id = spec.slug; li.dataset.gateSlug = spec.slug
+        li.innerHTML = `<div class="gate-card-head"><div><h4 class="gate-name"></h4><p class="gate-requirement label">Hold ${spec.threshold.toLocaleString('en-US')} ${spec.kind === 'collection' ? 'from the collection' : 'tokens'}</p></div></div><dl class="gate-facts"><div><dt class="label">Contract</dt><dd class="addr">${spec.address}</dd></div></dl><div class="gate-actions"><a class="gate-acquire" href="${link.href}" target="_blank" rel="noreferrer noopener">Acquire on ${link.venue} ↗</a><a class="gate-verify" href="${chain.explorerAddress(spec.address)}" target="_blank" rel="noreferrer noopener">Verify</a></div>`
+        li.querySelector('.gate-name').textContent = live.name ?? live.symbol ?? spec.slug
+        el.appendChild(li)
       }
-    }
-    const price = quote.floorUsd ?? quote.priceUsd
-    if (price && price > 0) {
-      const wrap = document.querySelector<HTMLElement>(`[data-gate-floor-wrap="${quote.slug}"]`)
-      const val = document.querySelector<HTMLElement>(`[data-gate-floor="${quote.slug}"]`)
-      if (wrap && val) {
-        val.textContent = `$${price.toLocaleString('en-US', { maximumFractionDigits: 2 })}`
-        wrap.hidden = false
-      }
-    }
+    }})
   }
-
-  function hydrateRosterQuotes() {
-    controller?.abort()
-    if (!document.querySelector('[data-gate-slug]')) return
-    controller = new AbortController()
-    const signal = controller.signal
-
-    void fetchTokenQuotes().then((quotes) => {
-      if (signal.aborted) return
-      for (const q of quotes) paintQuote(q)
-    })
-
-    void lazyLoadCollectionQuotes({
-      signal,
-      onQuote: (q) => {
-        if (!signal.aborted) paintQuote(q)
-      },
-    })
-  }
-
-  hydrateRosterQuotes()
-  document.addEventListener('astro:page-load', hydrateRosterQuotes)
+  renderRoster(); document.addEventListener('astro:page-load', renderRoster)
 </script>

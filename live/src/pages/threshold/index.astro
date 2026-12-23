@@ -3,7 +3,6 @@ import Base from '../../layouts/Base.astro'
 import Masthead from '../../components/Masthead.astro'
 import Footer from '../../components/Footer.astro'
 import SectionHead from '../../components/SectionHead.astro'
-import { GATES } from '../../lib/chains.ts'
 import '../../styles/threshold.css'
 
 /**
@@ -153,7 +152,7 @@ const PATHS = [
         <p class="lede" data-reveal style="--delay: 200ms">
           None of these exist because none of them have anywhere to live. There is no OpenFileBot server
           holding your account, because there is no OpenFileBot account and no OpenFileBot server — the shared
-          state is public blockchains, and nothing else. {GATES.length} communities are already
+          state is public blockchains, and nothing else. Communities are loaded live from on-chain gates and are already
           measurable on that basis in <a href="/docs/atlas">the index</a>.
         </p>
       </div>
