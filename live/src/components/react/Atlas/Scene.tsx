@@ -3,7 +3,7 @@ import { Canvas, useFrame, useThree, type ThreeEvent } from '@react-three/fiber'
 import { EffectComposer, Bloom, Vignette } from '@react-three/postprocessing'
 import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
-import { STATIONS, STATION_RADIUS, inclinationOf, positionAt, positionAtAngle, type Axis, type Body } from '../../../lib/atlas.ts'
+import { inclinationOf, positionAt, positionAtAngle, type Axis, type Body } from '../../../lib/atlas.ts'
 
 /**
  * THE ATLAS — SCENE
@@ -12,9 +12,8 @@ import { STATIONS, STATION_RADIUS, inclinationOf, positionAt, positionAtAngle, t
  *
  * At the centre is the void: the archive itself, enclosed by the arrangement and
  * owned by none of its parts — the mark, at scale, in three dimensions. Around it
- * orbit the bodies of whichever population the axis control has selected. At the
- * outer edge sit four fixed stations, one per public network, positioned like the
- * blades of the mark.
+ * orbit the bodies of whichever population the axis control has selected: the
+ * communities themselves, with their ERC-8004 agent robots circling close in.
  *
  * Two rules govern everything here.
  *
@@ -32,7 +31,7 @@ const UP = new THREE.Vector3(0, 1, 0)
 
 /**
  * Opt a mesh out of picking entirely. Assigned to every decorative object — the
- * void, the stations, atmospheres, rings, lanes, tethers, stars — so the only
+ * void, the stations, atmospheres, rings, lanes, tethers — so the only
  * things the raycaster ever considers are the pick spheres around the bodies.
  * Cheaper per frame, and it removes any chance of glow stealing a click.
  */
@@ -708,165 +707,6 @@ function SatelliteSystem({
 }
 
 /* ────────────────────────────────────────────────────────────────────────────
-   STATIONS
-   Four fixed markers, one per network. Never sized by anything: their asset
-   prices are irrelevant to whether an archive holds. An unlit station is a
-   network that is not answering.
-   ──────────────────────────────────────────────────────────────────────────── */
-function Stations({ operational }: { operational: Record<string, boolean> }) {
-  return (
-    <group>
-      {STATIONS.map((station) => {
-        const position = new THREE.Vector3(
-          Math.cos(station.angle) * STATION_RADIUS,
-          station.elevation,
-          Math.sin(station.angle) * STATION_RADIUS,
-        )
-        const live = operational[station.id] ?? station.operational
-        const hue = new THREE.Color(station.hue[0], station.hue[1], station.hue[2])
-
-        return (
-          <group key={station.id} position={position}>
-            {/* An octahedron reads as built rather than grown — stations should
-                not look like planets. */}
-            <mesh rotation={[0, station.angle, 0]} raycast={NO_PICK}>
-              <octahedronGeometry args={[live ? 1.5 : 1.32, 0]} />
-              <meshStandardMaterial
-                color={live ? '#1b2230' : '#12141b'}
-                emissive={hue}
-                emissiveIntensity={live ? 0.85 : 0.06}
-                roughness={0.3}
-                metalness={0.85}
-                wireframe={!live}
-              />
-            </mesh>
-
-            {live && (
-              <mesh scale={2.1} raycast={NO_PICK}>
-                <octahedronGeometry args={[1.5, 0]} />
-                <meshBasicMaterial
-                  color={hue}
-                  transparent
-                  opacity={0.1}
-                  blending={THREE.AdditiveBlending}
-                  side={THREE.BackSide}
-                  depthWrite={false}
-                />
-              </mesh>
-            )}
-
-            {/* Tether to the core. Solid when the station answers, dashed and
-                dim when it does not. */}
-            <Tether from={position} to={new THREE.Vector3(0, 0, 0)} hue={hue} live={live} />
-          </group>
-        )
-      })}
-    </group>
-  )
-}
-
-function Tether({
-  from,
-  to,
-  hue,
-  live,
-}: {
-  from: THREE.Vector3
-  to: THREE.Vector3
-  hue: THREE.Color
-  live: boolean
-}) {
-  const object = useMemo(() => {
-    const local = to.clone().sub(from)
-    const mid = local.clone().multiplyScalar(0.5)
-    mid.add(UP.clone().multiplyScalar(local.length() * 0.14))
-    const curve = new THREE.QuadraticBezierCurve3(new THREE.Vector3(0, 0, 0), mid, local)
-    const geometry = new THREE.BufferGeometry().setFromPoints(curve.getPoints(60))
-
-    if (live) {
-      const material = new THREE.LineBasicMaterial({ color: hue, transparent: true, opacity: 0.3 })
-      const solid = new THREE.Line(geometry, material)
-      solid.raycast = NO_PICK
-      return solid
-    }
-    const material = new THREE.LineDashedMaterial({
-      color: hue,
-      transparent: true,
-      opacity: 0.24,
-      dashSize: 0.7,
-      gapSize: 0.7,
-    })
-    const line = new THREE.Line(geometry, material)
-    line.raycast = NO_PICK
-    line.computeLineDistances()
-    return line
-  }, [from, to, hue, live])
-
-  useEffect(
-    () => () => {
-      object.geometry.dispose()
-      ;(object.material as THREE.Material).dispose()
-    },
-    [object],
-  )
-
-  return <primitive object={object} />
-}
-
-/* ────────────────────────────────────────────────────────────────────────────
-   STARFIELD
-   A thin shell of points. Sparse on purpose: a dense field competes with the
-   bodies for attention and turns an instrument into a screensaver.
-   ──────────────────────────────────────────────────────────────────────────── */
-function Starfield({ count = 900 }: { count?: number }) {
-  const geometry = useMemo(() => {
-    const positions = new Float32Array(count * 3)
-    for (let i = 0; i < count; i += 1) {
-      const r = 120 + Math.random() * 190
-      const theta = Math.random() * Math.PI * 2
-      const phi = Math.acos(2 * Math.random() - 1)
-      positions[i * 3] = r * Math.sin(phi) * Math.cos(theta)
-      positions[i * 3 + 1] = r * Math.cos(phi) * 0.55
-      positions[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta)
-    }
-    const g = new THREE.BufferGeometry()
-    g.setAttribute('position', new THREE.BufferAttribute(positions, 3))
-    return g
-  }, [count])
-
-  useEffect(() => () => geometry.dispose(), [geometry])
-
-  // WebGL points are squares without a sprite; a soft radial disc makes
-  // them read as stars instead of stray pixels.
-  const sprite = useMemo(() => {
-    const canvas = document.createElement('canvas')
-    canvas.width = 64
-    canvas.height = 64
-    const ctx = canvas.getContext('2d')!
-    const grad = ctx.createRadialGradient(32, 32, 0, 32, 32, 32)
-    grad.addColorStop(0, 'rgba(255,255,255,1)')
-    grad.addColorStop(0.4, 'rgba(255,255,255,0.6)')
-    grad.addColorStop(1, 'rgba(255,255,255,0)')
-    ctx.fillStyle = grad
-    ctx.fillRect(0, 0, 64, 64)
-    const tex = new THREE.CanvasTexture(canvas)
-    return tex
-  }, [])
-  useEffect(() => () => sprite.dispose(), [sprite])
-
-  const points = useRef<THREE.Points>(null)
-  useFrame(({ clock }) => {
-    if (points.current) points.current.rotation.y = clock.elapsedTime * 0.004
-  })
-
-  return (
-    <points ref={points} geometry={geometry} raycast={NO_PICK}>
-      <pointsMaterial size={0.9} map={sprite} color="#8fa4c8" transparent opacity={0.55} sizeAttenuation depthWrite={false} alphaTest={0.01} />
-    </points>
-  )
-}
-
-/* ────────────────────────────────────────────────────────────────────────────
    THE PENDING LATTICE
    What the metadata index would draw. Every one of these edges is unlit, because
    binding a data set to the community that published it is Arkiv's job and Arkiv
@@ -1018,7 +858,6 @@ export interface SceneProps {
   axis: Axis
   selectedId: string | null
   filter: string | null
-  operational: Record<string, boolean>
   showLattice: boolean
   onHover: (body: Body | null, client: { x: number; y: number } | null) => void
   onSelect: (body: Body | null) => void
@@ -1030,7 +869,6 @@ export default function Scene({
   axis,
   selectedId,
   filter,
-  operational,
   showLattice,
   onHover,
   onSelect,
@@ -1092,20 +930,15 @@ export default function Scene({
       }}
     >
       <color attach="background" args={['#0e0920']} />
-      {/* Fog starts well beyond the outer stations so it only softens the
-          starfield, never the bodies. */}
       <fog attach="fog" args={['#0e0920', 120, 340]} />
 
       {/* Lighting: Y2K Cyber-Planetarium key, cool cyan fill, and hyper-berry core! */}
       <ambientLight intensity={0.92} />
       <directionalLight position={[24, 34, 18]} intensity={2.15} color="#fff7d6" />
       <directionalLight position={[-28, -14, -20]} intensity={0.88} color="#00e5ff" />
-
-      <Starfield count={quality === 'high' ? 900 : 380} />
       <Lanes bodies={planets} />
       <Trails bodies={planets} positions={positions} />
       <Void />
-      <Stations operational={operational} />
       <PendingLattice visible={showLattice} />
 
       {planets.map((body) => {

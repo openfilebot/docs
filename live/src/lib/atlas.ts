@@ -19,9 +19,10 @@
  * operational, so those edges are drawn unlit. The gap is the honest centre of
  * the picture rather than something to paper over.
  *
- * Infrastructure (Ethereum, Base, Optimism, Filecoin, ICP, Arkiv) appears as
- * fixed stations, never sized. Their asset prices are irrelevant to whether an
- * archive holds, so the map reports only their operational state.
+ * Infrastructure (Ethereum, Base, Optimism, Filecoin, ICP, Arkiv) is not drawn:
+ * its asset prices are irrelevant to whether an archive holds, and the map's
+ * only bodies are the communities and their agent robots. Network liveness is
+ * reported in the telemetry strip instead.
  */
 
 import { CHAINS, ERC8004, GATES, type GateSpec } from './chains.ts'
@@ -52,9 +53,6 @@ const LANE: Record<Constellation, number> = {
   Culture: 19.5,
   Governance: 23.5,
 }
-
-/** Where the infrastructure stations sit. Fixed, cardinal, never resized. */
-export const STATION_RADIUS = 33
 
 export interface Body {
   id: string
@@ -496,74 +494,6 @@ export function buildDaoBodies({ facts, quotes, uploaders: _uploaders, daos, age
   const robots = buildRobotBodies(planets, satellitesByGate, maxBytes)
   return [...planets, ...robots]
 }
-
-/* ── Provider bodies ────────────────────────────────────────────────────── */
-
-/* ────────────────────────────────────────────────────────────────────────────
-   STATIONS
-   The four public networks Haven runs on, fixed at the outer edge and arranged
-   like the blades of the mark.
-
-   Stations are never sized. Their assets have prices, and those prices have no
-   bearing on whether an archive holds — sizing them would make the map say
-   something it has no business saying. A station is lit or unlit: it answers, or
-   it does not.
-
-   Each `id` matches a key returned by `pulseAll`, so liveness is measured in the
-   reader's own browser rather than declared here. Arkiv is the only one that
-   currently comes back dark.
-   ──────────────────────────────────────────────────────────────────────────── */
-export interface Station {
-  /** Matches a ChainPulse key so the station is lit by a live probe. */
-  id: string
-  label: string
-  role: string
-  /** Angle on the outer ring, radians. */
-  angle: number
-  elevation: number
-  hue: [number, number, number]
-  /** Only used before the first probe returns. */
-  operational: boolean
-}
-
-export const STATIONS: readonly Station[] = [
-  {
-    id: 'arkiv',
-    label: 'Arkiv Network',
-    role: 'Metadata Index',
-    angle: Math.PI * 0.75,
-    elevation: 2.4,
-    hue: [0.36, 0.95, 0.55],
-    operational: true,
-  },
-  {
-    id: 'icp',
-    label: 'DFINITY ICP',
-    role: 'VetKD Keys',
-    angle: Math.PI * 0.25,
-    elevation: 3.1,
-    hue: [0.58, 0.6, 0.98],
-    operational: true,
-  },
-  {
-    id: 'ethereum',
-    label: 'Any EVM L2',
-    role: 'Token Gates',
-    angle: Math.PI * 1.75,
-    elevation: -2.6,
-    hue: [0.99, 0.75, 0.3],
-    operational: true,
-  },
-  {
-    id: 'filecoin',
-    label: 'Filecoin',
-    role: 'Encrypted Storage',
-    angle: Math.PI * 1.25,
-    elevation: -3.2,
-    hue: [0.44, 0.86, 0.98],
-    operational: true,
-  },
-]
 
 /**
  * A body's position on its lane at time `t`, in seconds.

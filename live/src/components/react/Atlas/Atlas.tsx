@@ -296,11 +296,7 @@ export default function Atlas({
 
     const runPulses = async () => {
       const next = await pulseAll(network === 'devnet' ? 'filecoinCalibration' : 'filecoin')
-      // The station is keyed 'filecoin' on the map whichever deployment answers,
-      // so the probe's key is normalised rather than leaving the station unlit.
-      if (!cancelled) {
-        setPulses(next.map((pulse) => (pulse.key === 'filecoinCalibration' ? { ...pulse, key: 'filecoin' } : pulse)))
-      }
+      if (!cancelled) setPulses(next)
     }
     runPulses()
     const interval = window.setInterval(runPulses, 20_000)
@@ -419,14 +415,6 @@ export default function Atlas({
     [bodies, selectedId],
   )
 
-  const operational = useMemo(() => {
-    const map: Record<string, boolean> = {}
-    for (const pulse of pulses) {
-      map[pulse.key] = pulse.health === 'live' || pulse.health === 'slow'
-    }
-    return map
-  }, [pulses])
-
   const arkiv = pulses.find((pulse) => pulse.key === 'arkiv')
   const answering = pulses.filter((p) => p.health === 'live' || p.health === 'slow').length
 
@@ -499,7 +487,6 @@ export default function Atlas({
           axis={axis}
           selectedId={selectedId}
           filter={filter}
-          operational={operational}
           showLattice
           onHover={(body, client) =>
             setHover(body && client ? { body, x: client.x, y: client.y } : null)
@@ -802,8 +789,7 @@ export default function Atlas({
               the gate-tagged Filecoin sets (source=haven + gate=<contract>)
               and the live Arkiv gate capture. Other networks' block heights
               and Filecoin's network-wide totals are not Haven metrics, so
-              they are not reported here; the stations are still probed for
-              the answering count on the right. */}
+              they are not reported here. */}
           <span className="atlas-telemetry-figure">{bytesInline(havenBytes)}</span>
           <span className="atlas-telemetry-note">
             {integer(havenSets)} stored {havenSets === 1 ? 'data set' : 'data sets'} ·{' '}
@@ -842,9 +828,8 @@ export default function Atlas({
                 <span className="folio">2</span>
                 <p>
                   <strong>Size is the measure, and only the measure.</strong> Volume tracks the value —
-                  market capitalisation on one axis, bytes pinned under proof on the other. The four
-                  outer stations are infrastructure; they are never sized, because the price of a
-                  network has nothing to do with whether an archive holds. Storage providers are not
+                  market capitalisation on one axis, bytes pinned under proof on the other. Every body
+                  on the map is a community or one of its agent robots; storage providers are not
                   bodies either: they supply the capacity, they do not publish the archive.
                 </p>
               </li>
