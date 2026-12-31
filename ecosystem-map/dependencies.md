@@ -6,6 +6,10 @@ Read left to right for prerequisites and right to left for impact. Each row desc
 
 | Consumer | Provider | Kind and contract | Evidence |
 | --- | --- | --- | --- |
+| haven-trade | web3-desktop | Optional runtime protocol: haven-os:v1 over postMessage | [Client](https://github.com/openfilebot/haven-trade/blob/8e47e63471295d74cabbf4efd42f447734ce905a/src/lib/osBridge.ts#L357-L370) · [Host](https://github.com/openfilebot/web3-desktop/blob/3bcf1e40973c0774c109787bd6c5c14525ed4f41/src/kernel/osBridgeHost.ts#L241-L257) |
+| web3-desktop | haven-aol | Direct local package from sibling checkout; stream and stream-player subpaths | [Manifest](https://github.com/openfilebot/web3-desktop/blob/3bcf1e40973c0774c109787bd6c5c14525ed4f41/package.json#L28) · [Exports](https://github.com/openfilebot/haven-aol/blob/bdccfa958f4bb536e3cda30081db1a07a1ea9fb5/packages/typescript/package.json#L25-L39) |
+| haven-dapp | haven-aol | Direct TypeScript source aliases into a separate checkout | [Paths](https://github.com/openfilebot/haven-dapp/blob/6364bbe6f77055de91fbe7e616b9d756a18ae4da/tsconfig.json#L28-L36) · [Entry point](https://github.com/openfilebot/haven-aol/blob/bdccfa958f4bb536e3cda30081db1a07a1ea9fb5/packages/typescript/src/index.ts#L20-L35) |
+| haven-trade | @zahastudio/uniswap-sdk | Direct npm dependency, 1.0.0; not a Kotlin SDK import | [Manifest](https://github.com/openfilebot/haven-trade/blob/8e47e63471295d74cabbf4efd42f447734ce905a/package.json#L16) · [Quote](https://github.com/openfilebot/haven-trade/blob/8e47e63471295d74cabbf4efd42f447734ce905a/src/services/trade99/trade.ts#L188-L218) |
 | haven-mobile | launch-kotlin-sdk | Direct Maven dependencies: uniswap-sdk and uniswap-sdk-flow 1.0.0 | [Aliases](https://github.com/openfilebot/haven-mobile/blob/6c36a8413a9b515d9d1179c37584a700463f7bf1/mobile-app/gradle/libs.versions.toml#L17-L27) · [Imports](https://github.com/openfilebot/haven-mobile/blob/6c36a8413a9b515d9d1179c37584a700463f7bf1/mobile-app/feature-watch/build.gradle.kts#L32-L34) · [Producer](https://github.com/openfilebot/launch-kotlin-sdk/blob/990182d66af30c0559b60d4c43caa1c04fd8b09f/build.gradle.kts#L5-L10) |
 | haven-mobile | foc-local-first-android | Direct Maven dependency, 0.11.0 requested; artifact resolution unverified | [Declaration](https://github.com/openfilebot/haven-mobile/blob/6c36a8413a9b515d9d1179c37584a700463f7bf1/mobile-app/core-cache/build.gradle.kts#L11-L15) · [Adapter](https://github.com/openfilebot/haven-mobile/blob/6c36a8413a9b515d9d1179c37584a700463f7bf1/mobile-app/core-cache/src/main/kotlin/haven/mobile/core/cache/HavenCacheImpl.kt#L142-L174) |
 | uniswap-sdk-flow | uniswap-sdk | Direct Gradle project API within launch-kotlin-sdk | [Module dependency](https://github.com/openfilebot/launch-kotlin-sdk/blob/990182d66af30c0559b60d4c43caa1c04fd8b09f/uniswap-sdk-flow/build.gradle.kts#L1-L10) |
@@ -28,6 +32,9 @@ Read left to right for prerequisites and right to left for impact. Each row desc
 | dsh-rhythm | StepMania Online | Optional HTTPS pack search | [Adapter](https://github.com/openfilebot/dsh-rhythm/blob/b7695bc3831fe3b59b51a823f9de5f0228e5c736/src/catalog.ts#L132-L144) |
 
 ## Reverse lookup
+
+- **web3-desktop:** changes to the welcome payload affect [Trade startup](web-apps.md). Do not count the video dapp as a bridge client.
+- **haven-aol:** changes to TypeScript source exports can affect both web builds. A package export change can break the desktop's subpath imports even when the dapp's direct source aliases still work.
 
 - **launch-kotlin-sdk:** changes to provider lookup, exact-input requests or quote responses affect [HavenTrade and TradePanel](mobile-quotes.md). The Mint Club SDK is not on that call path.
 - **mint-club-kotlin-sdk:** the [bond reserve API](mobile-quotes.md) is distinct from the mobile v4 quoter. No active consumer is inferred from historical comments.
