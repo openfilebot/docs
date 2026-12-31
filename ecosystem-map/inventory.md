@@ -18,7 +18,7 @@ Public repositories under openfilebot as of 2026-12-31. A linked path means that
 | [fairhaven](https://github.com/openfilebot/fairhaven) | TypeScript | [Board adapter and SDK bridge](desktop-clients.md) |
 | [foc-local-first-android](https://github.com/openfilebot/foc-local-first-android) | Unspecified | [Android cache integration](guitar-library.md) |
 | [foc-local-first-rs](https://github.com/openfilebot/foc-local-first-rs) | Rust | [Cache, core and FFI source comparison](tv-playback.md) |
-| [googlebook-openfilebot](https://github.com/openfilebot/googlebook-openfilebot) | Kotlin | Pending |
+| [googlebook-openfilebot](https://github.com/openfilebot/googlebook-openfilebot) | Kotlin | [Googlebook playback and APK build](googlebook.md) |
 | [haven-aol](https://github.com/openfilebot/haven-aol) | TypeScript | [TypeScript package and stream player](web-apps.md) |
 | [haven-bay](https://github.com/openfilebot/haven-bay) | TypeScript | [Desktop provider and events](desktop-clients.md) |
 | [haven-cdn](https://github.com/openfilebot/haven-cdn) | Unspecified | Pending |
@@ -34,7 +34,7 @@ Public repositories under openfilebot as of 2026-12-31. A linked path means that
 | [launch-kotlin-sdk](https://github.com/openfilebot/launch-kotlin-sdk) | Kotlin | [Uniswap quote and provider](mobile-quotes.md) |
 | [mint-club-kotlin-sdk](https://github.com/openfilebot/mint-club-kotlin-sdk) | Kotlin | [Independent bond quote path](mobile-quotes.md) |
 | [openfilebot](https://github.com/openfilebot/openfilebot) | TypeScript | [MausBot media profiles](agent-host.md) |
-| [openfilebot-eval](https://github.com/openfilebot/openfilebot-eval) | JavaScript | Pending |
+| [openfilebot-eval](https://github.com/openfilebot/openfilebot-eval) | JavaScript | [Music evaluation and fixture boundary](evaluation.md) |
 | [quest-openfilebot](https://github.com/openfilebot/quest-openfilebot) | Kotlin | [Quest playback and storage selection](android-playback.md) |
 | [redhaven](https://github.com/openfilebot/redhaven) | TypeScript | [Board source alias and SDK bridge](desktop-clients.md) |
 | [vetkd_py](https://github.com/openfilebot/vetkd_py) | Rust | Pending |
@@ -42,4 +42,4 @@ Public repositories under openfilebot as of 2026-12-31. A linked path means that
 | [webos-openfilebot](https://github.com/openfilebot/webos-openfilebot) | Dart | [Native playback and packaging](tv-playback.md) |
 | [xmtp-bridge](https://github.com/openfilebot/xmtp-bridge) | Rust | Pending |
 
-Checkpoint: 23 repositories traced, 1 map host, 11 pending. Next: inspect the agent evaluation and Googlebook runtimes against their host dependencies. Still open: mobile cache resolution, CLI draft propagation through upload and sync, host wallet and publishing plugins, remaining dsh-arr tools and Rust CLI.
+Checkpoint: 25 repositories traced, 1 map host, 9 pending. Next: inspect the public messaging and indexing services and confirm their callers. Still open: Android cache resolution, CLI draft propagation through upload and sync, host wallet and publishing plugins, remaining dsh-arr tools and Rust CLI.

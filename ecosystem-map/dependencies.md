@@ -6,6 +6,9 @@ Read left to right for prerequisites and right to left for impact. Each row desc
 
 | Consumer | Provider | Kind and contract | Evidence |
 | --- | --- | --- | --- |
+| openfilebot-eval | openfilebot | Runtime dependency on the installed music playbook and profile, not an npm import | [Harness](https://github.com/openfilebot/openfilebot-eval/blob/be83be54062cba9de837ddaf5650510b88f6882a/openfilebot/curation/native-tools.mjs#L1-L4) · [Host](https://github.com/openfilebot/openfilebot/blob/19907e18a779e20c688af12911af9638f4732a5d/docker/mausbot/bot-focus-core.mjs#L225-L236) |
+| openfilebot-eval | dsh-arr and dsh-tool-download | Host-provided compiled tool factories with evaluation-specific clients | [Imports](https://github.com/openfilebot/openfilebot-eval/blob/be83be54062cba9de837ddaf5650510b88f6882a/openfilebot/curation/native-tools.mjs#L9-L21) · [Registration](https://github.com/openfilebot/openfilebot-eval/blob/be83be54062cba9de837ddaf5650510b88f6882a/openfilebot/curation/native-tools.mjs#L126-L145) · [Assembly](agent-host.md) |
+| googlebook-openfilebot | foc-local-first-android | Direct Maven dependency, 0.11.0 requested by the app and core-cache | [Catalog](https://github.com/openfilebot/googlebook-openfilebot/blob/bf1156e58e94693efb5a9022d0af37c52088e273/gradle/libs.versions.toml#L81) · [App](https://github.com/openfilebot/googlebook-openfilebot/blob/bf1156e58e94693efb5a9022d0af37c52088e273/app/build.gradle.kts#L121) · [Adapter](https://github.com/openfilebot/googlebook-openfilebot/blob/bf1156e58e94693efb5a9022d0af37c52088e273/core-cache/build.gradle.kts#L14) |
 | haven-tunes | web3-desktop | Optional bridge for provider and entity refresh | [Client](https://github.com/openfilebot/haven-tunes/blob/90765f9e15474e57ce6d088b5a81e2d7980e672c/src/state/HavenContext.tsx#L305-L320) · [Host](https://github.com/openfilebot/web3-desktop/blob/3bcf1e40973c0774c109787bd6c5c14525ed4f41/src/kernel/osBridgeHost.ts#L241-L257) |
 | haven-bay | web3-desktop | Optional bridge for provider and events | [Client](https://github.com/openfilebot/haven-bay/blob/f500e5f26ba2d91ac221c44a7d04df99252adbc4/src/App.tsx#L394-L435) · [Host](https://github.com/openfilebot/web3-desktop/blob/3bcf1e40973c0774c109787bd6c5c14525ed4f41/src/kernel/osBridgeHost.ts#L241-L257) |
 | FeetOnFire | web3-desktop | Optional browser wallet bridge | [Client](https://github.com/openfilebot/FeetOnFire/blob/d709197d1b41d518701d69a630bed0e9f65f0541/src/social/wallet.ts#L30-L60) · [Host](https://github.com/openfilebot/web3-desktop/blob/3bcf1e40973c0774c109787bd6c5c14525ed4f41/src/kernel/osBridgeHost.ts#L241-L257) |
@@ -39,6 +42,9 @@ Read left to right for prerequisites and right to left for impact. Each row desc
 | dsh-rhythm | StepMania Online | Optional HTTPS pack search | [Adapter](https://github.com/openfilebot/dsh-rhythm/blob/b7695bc3831fe3b59b51a823f9de5f0228e5c736/src/catalog.ts#L132-L144) |
 
 ## Reverse lookup
+
+- **OpenFileBot host:** profile wording, playbook paths and compiled tool definitions affect the [evaluation harness](evaluation.md). Its fixture results do not establish live provider health.
+- **Googlebook cache:** check both the application and core-cache when changing the [Googlebook artifact](googlebook.md). Identical files in Quest do not propagate edits between repositories.
 
 - **web3-desktop:** changes to the welcome payload affect [Trade startup](web-apps.md) and [five other clients](desktop-clients.md). Do not count the video dapp as a bridge client.
 - **fairhaven:** test both board adapters when changing board-core row conversion. Redhaven imports source from a configured checkout; the two builds need not resolve the same revision.
