@@ -13,6 +13,8 @@ For the deployed shape, follow [how the MausBot image assembles its tools](agent
 
 For the guitar game, follow [a catalog entry into the offline library](guitar-library.md). This is a separate producer path: the CLI and the rhythm plugin share a converter, but the game does not call either producer.
 
+For TV playback, follow [a webOS media request into Rust](tv-playback.md). Unlike the Android client, this build carries its own copy of the storage engine.
+
 For change impact, use the [dependency index](dependencies.md). For scope and remaining work, use the [repository inventory](inventory.md).
 
 These are static implementation views, not a claim that every plugin is deployed. Arrows name calls or data movement. Dotted arrows indicate optional paths. Each step down narrows the scope; a repository is not necessarily a process.

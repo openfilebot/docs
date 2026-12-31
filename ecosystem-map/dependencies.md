@@ -6,6 +6,9 @@ Read left to right for prerequisites and right to left for impact. Each row desc
 
 | Consumer | Provider | Kind and contract | Evidence |
 | --- | --- | --- | --- |
+| webos-openfilebot | foc-local-first-rs | Vendored source: foc-core, foc-cache and foc-ffi, not foc-cli | [Copy script](https://github.com/openfilebot/webos-openfilebot/blob/c5ad6adcf5f4b77656ad695f03d3dba1cfd276f8/tool/sync_foc_vendor.sh#L9-L17) · [Local path dependency](https://github.com/openfilebot/webos-openfilebot/blob/c5ad6adcf5f4b77656ad695f03d3dba1cfd276f8/packages/haven_native/rust/Cargo.toml#L31-L33) |
+| haven_native Dart bindings | Bundled foc-ffi | Direct in-process C ABI for file handles | [Symbol lookup](https://github.com/openfilebot/webos-openfilebot/blob/c5ad6adcf5f4b77656ad695f03d3dba1cfd276f8/packages/haven_native/lib/foc_native.dart#L195-L211) · [Rust exports](https://github.com/openfilebot/webos-openfilebot/blob/c5ad6adcf5f4b77656ad695f03d3dba1cfd276f8/packages/haven_native/rust/src/lib.rs#L17-L22) |
+| webOS media player | Bundled foc-cache | Local HTTP Range protocol, not a remote streaming service | [URL handoff](https://github.com/openfilebot/webos-openfilebot/blob/c5ad6adcf5f4b77656ad695f03d3dba1cfd276f8/lib/content/content_worker.dart#L195-L199) · [Server](https://github.com/openfilebot/webos-openfilebot/blob/c5ad6adcf5f4b77656ad695f03d3dba1cfd276f8/packages/haven_native/rust/vendor/foc-cache/src/media.rs#L1-L11) |
 | FingersOnFire | haven-cli guitar output | Protocol only: Arkiv group and Feedpak format, not an import | [Draft](https://github.com/openfilebot/haven-cli/blob/dfb45fe6860a73a499d0dc87f163a6b11fe15fef/haven_cli/plugins/builtin/ignition_catalog/core.py#L149-L163) · [Reader](https://github.com/openfilebot/FingersOnFire/blob/4d9e2f96b1ae7f1d4540650f464b4b2986278624/core/src/main/kotlin/fingersonfire/own/Library.kt#L104-L151) |
 | FingersOnFire | foc-local-first-android | Direct Maven dependency: io.github.haven-hvn:foc-cache:0.11.1 | [Consumer](https://github.com/openfilebot/FingersOnFire/blob/4d9e2f96b1ae7f1d4540650f464b4b2986278624/app/build.gradle.kts#L72-L74) · [Producer](https://github.com/openfilebot/foc-local-first-android/blob/8a8d10f92e4fba4c454b484518c5161df2eae419/build.gradle.kts#L7-L10) |
 | haven-cli | psarc2feedpak | Optional guitar extra, required for new conversions | [Pin](https://github.com/openfilebot/haven-cli/blob/dfb45fe6860a73a499d0dc87f163a6b11fe15fef/pyproject.toml#L63-L65) · [Call](https://github.com/openfilebot/haven-cli/blob/dfb45fe6860a73a499d0dc87f163a6b11fe15fef/haven_cli/plugins/builtin/ignition_catalog/feedpak.py#L30-L60) |
@@ -20,6 +23,8 @@ Read left to right for prerequisites and right to left for impact. Each row desc
 | dsh-rhythm | StepMania Online | Optional HTTPS pack search | [Adapter](https://github.com/openfilebot/dsh-rhythm/blob/b7695bc3831fe3b59b51a823f9de5f0228e5c736/src/catalog.ts#L132-L144) |
 
 ## Reverse lookup
+
+- **foc-local-first-rs:** upstream commits do not change TV builds until the source is copied. Compare [three divergent source files](tv-playback.md) before updating. For ABI changes check both the Rust re-exports and Dart bindings. The [Android app](guitar-library.md) uses a separate Maven artifact.
 
 - **foc-local-first-android:** changes to session, stream or local-file APIs affect [FocPieces](https://github.com/openfilebot/FingersOnFire/blob/4d9e2f96b1ae7f1d4540650f464b4b2986278624/app/src/main/kotlin/fingersonfire/app/FocPieces.kt#L39-L74). The app pins a version; a source change alone does not update it.
 - **Guitar publishers:** check [game discovery and playback](guitar-library.md) separately when changing group names, song metadata or the Feedpak manifest. Converter upgrades have two independent pins in the CLI and host image.

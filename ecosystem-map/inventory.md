@@ -17,7 +17,7 @@ Public repositories under openfilebot as of 2026-12-31. A linked path means that
 | [dsh-tool-download](https://github.com/openfilebot/dsh-tool-download) | TypeScript | [Rhythm acquisition](03-components.md) |
 | [fairhaven](https://github.com/openfilebot/fairhaven) | TypeScript | Pending |
 | [foc-local-first-android](https://github.com/openfilebot/foc-local-first-android) | Unspecified | [Android cache integration](guitar-library.md) |
-| [foc-local-first-rs](https://github.com/openfilebot/foc-local-first-rs) | Rust | Pending |
+| [foc-local-first-rs](https://github.com/openfilebot/foc-local-first-rs) | Rust | [Cache, core and FFI source comparison](tv-playback.md) |
 | [googlebook-openfilebot](https://github.com/openfilebot/googlebook-openfilebot) | Kotlin | Pending |
 | [haven-aol](https://github.com/openfilebot/haven-aol) | TypeScript | Pending |
 | [haven-bay](https://github.com/openfilebot/haven-bay) | TypeScript | Pending |
@@ -39,7 +39,7 @@ Public repositories under openfilebot as of 2026-12-31. A linked path means that
 | [redhaven](https://github.com/openfilebot/redhaven) | TypeScript | Pending |
 | [vetkd_py](https://github.com/openfilebot/vetkd_py) | Rust | Pending |
 | [web3-desktop](https://github.com/openfilebot/web3-desktop) | TypeScript | Pending |
-| [webos-openfilebot](https://github.com/openfilebot/webos-openfilebot) | Dart | Pending |
+| [webos-openfilebot](https://github.com/openfilebot/webos-openfilebot) | Dart | [Native playback and packaging](tv-playback.md) |
 | [xmtp-bridge](https://github.com/openfilebot/xmtp-bridge) | Rust | Pending |
 
-Checkpoint: 7 repositories traced across media acquisition and guitar delivery, 1 map host, 27 pending. Next: compare Rust storage with the webOS client and check whether it imports or vendors the engine. Still open: CLI draft propagation through upload and sync, host wallet and publishing plugins, remaining dsh-arr tools.
+Checkpoint: 9 repositories traced, 1 map host, 25 pending. Next: compare Quest and Wear OS storage integrations with the Android cache adapter. Still open: CLI draft propagation through upload and sync, host wallet and publishing plugins, remaining dsh-arr tools and Rust CLI.
