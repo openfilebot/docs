@@ -1,6 +1,56 @@
 # OpenFileBot ecosystem map
 
-Start with a user action, then follow it down to the code that implements it. The first path answers a specific question: **why can an agent find a chart but not download it?**
+Read each arrow from consumer to provider. The [dependency index](dependencies.md) gives the evidence and reverse lookup for each group. The [inventory](inventory.md) also covers reference projects and repositories that do not appear in the runtime graphs.
+
+## Agent and publishing
+
+```mermaid
+flowchart LR
+  Eval["openfilebot-eval"] -->|profile and playbook| Host["openfilebot"]
+  Host -->|build| Arr["dsh-arr"]
+  Host -->|build| Rhythm["dsh-rhythm"]
+  Host -->|build| Download["dsh-tool-download"]
+  Rhythm -.->|acquisition references| Download
+  Download -.->|link resolver| Arr
+  Host -->|MausBot image| Converter["psarc2feedpak"]
+  CLI["haven-cli"] -.->|guitar extra| Converter
+  Game["FingersOnFire"] -->|Feedpak format via Arkiv| Feed["Guitar feed published by haven-cli"]
+```
+
+The feed is a data contract, not a call from the game to a running CLI. [haven-core](reference-boundaries.md) is OpenFileBot's archived predecessor, not a runtime dependency.
+
+## Clients and shared libraries
+
+```mermaid
+flowchart LR
+  Android["Quest, Wear, Googlebook, FingersOnFire"] -->|Maven| Cache["foc-local-first-android"]
+  Mobile["haven-mobile"] -->|Maven| Cache
+  Mobile -->|quotes| Launch["launch-kotlin-sdk"]
+  Mobile -->|transport| IC["ic-kotlin"]
+  TV["webos-openfilebot"] -->|vendored subset| Rust["foc-local-first-rs"]
+  Apps["Tunes, Bay, Fairhaven, Redhaven"] -->|local files| AOL["haven-aol"]
+  Apps -.->|optional bridge| OS["web3-desktop"]
+  Others["FeetOnFire, Trade"] -.->|optional bridge| OS
+  OS -->|local package| AOL
+  Video["haven-dapp"] -->|source aliases| AOL
+  Red["redhaven"] -->|board-core alias| Fair["fairhaven"]
+```
+
+Cache versions differ by client. The [mobile SDK comparison](mobile-quotes.md) and [Python extension comparison](ic-clients.md) explain why similar libraries are not interchangeable dependencies.
+
+## Independent services
+
+```mermaid
+flowchart LR
+  Rooms["Web shoutbox"] -.->|room membership| Bridge["xmtp-bridge"]
+  Bridge -->|process pipes| Worker["XMTP worker"]
+  Index["arkiv-quickwit-indexer"] -->|logs and entity reads| Chain["Chain RPC and Arkiv"]
+  Index -->|ingest and delete| Search["Quickwit"]
+```
+
+## From context to code
+
+Follow one user action through four levels: **why can an agent find a chart but not download it?**
 
 | Level | Question | View |
 | --- | --- | --- |

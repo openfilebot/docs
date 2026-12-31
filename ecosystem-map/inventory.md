@@ -42,4 +42,6 @@ Public repositories under openfilebot as of 2026-12-31. A linked path means that
 | [webos-openfilebot](https://github.com/openfilebot/webos-openfilebot) | Dart | [Native playback and packaging](tv-playback.md) |
 | [xmtp-bridge](https://github.com/openfilebot/xmtp-bridge) | Rust | [Messaging relay and routing](services.md#message-relay) |
 
-Checkpoint: 30 implementation traces (including the archived haven-core predecessor), 4 reference or discovery repositories, 1 map host, 0 pending classifications. Next: consolidate the ecosystem overview and cross-check coverage. Still open: CLI extension pin, Android cache resolution, CLI draft propagation through upload and sync, host wallet and publishing plugins, remaining dsh-arr tools and Rust CLI.
+Coverage: 30 implementation traces (including the archived haven-core predecessor), 4 reference or discovery repositories and 1 map host. All 35 public repositories are classified in this snapshot.
+
+Scope limits: the CLI extension pin and Android cache resolution remain unverified. The traces do not cover every CLI draft-to-sync transition, host wallet and publishing plugin, dsh-arr tool or Rust CLI command. See the [overview](README.md) for the mapped paths.
