@@ -29,6 +29,8 @@ For background services, [follow a message or an index update](services.md). The
 
 For mobile and CLI integrations, [compare IC client packaging](ic-clients.md). Follow a mobile request through the Kotlin transport or check which Python extension the CLI requests.
 
+For the standalone [agent kernel and reference repositories](reference-boundaries.md), follow a CLI message through the stub provider and distinguish working code from templates, catalogs and proposals.
+
 For change impact, use the [dependency index](dependencies.md). For scope and remaining work, use the [repository inventory](inventory.md).
 
 These are static implementation views, not a claim that every plugin is deployed. Arrows name calls or data movement. Dotted arrows indicate optional paths. Each step down narrows the scope; a repository is not necessarily a process.

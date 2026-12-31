@@ -6,11 +6,11 @@ Public repositories under openfilebot as of 2026-12-31. A linked path means that
 
 | Repository | Primary language | Coverage |
 | --- | --- | --- |
-| [.github](https://github.com/openfilebot/.github) | Unspecified | Pending |
+| [.github](https://github.com/openfilebot/.github) | Unspecified | [Organization profile](reference-boundaries.md) |
 | [FeetOnFire](https://github.com/openfilebot/FeetOnFire) | TypeScript | [Browser wallet startup](desktop-clients.md) |
 | [FingersOnFire](https://github.com/openfilebot/FingersOnFire) | Kotlin | [Song index and offline library](guitar-library.md) |
 | [arkiv-quickwit-indexer](https://github.com/openfilebot/arkiv-quickwit-indexer) | Rust | [Block ingestion and cursor](services.md#arkiv-indexing) |
-| [awesome-haven](https://github.com/openfilebot/awesome-haven) | HTML | Pending |
+| [awesome-haven](https://github.com/openfilebot/awesome-haven) | HTML | [Catalog and canvas demo](reference-boundaries.md) |
 | [docs](https://github.com/openfilebot/docs) | TypeScript | Map host |
 | [dsh-arr](https://github.com/openfilebot/dsh-arr) | TypeScript | [Prowlarr release handoff](agent-host.md) |
 | [dsh-rhythm](https://github.com/openfilebot/dsh-rhythm) | TypeScript | [Rhythm acquisition](03-components.md) |
@@ -21,10 +21,10 @@ Public repositories under openfilebot as of 2026-12-31. A linked path means that
 | [googlebook-openfilebot](https://github.com/openfilebot/googlebook-openfilebot) | Kotlin | [Googlebook playback and APK build](googlebook.md) |
 | [haven-aol](https://github.com/openfilebot/haven-aol) | TypeScript | [TypeScript package and stream player](web-apps.md) |
 | [haven-bay](https://github.com/openfilebot/haven-bay) | TypeScript | [Desktop provider and events](desktop-clients.md) |
-| [haven-cdn](https://github.com/openfilebot/haven-cdn) | Unspecified | Pending |
+| [haven-cdn](https://github.com/openfilebot/haven-cdn) | Unspecified | [Design only](reference-boundaries.md) |
 | [haven-cli](https://github.com/openfilebot/haven-cli) | Python | [Guitar publication inputs](guitar-library.md) |
-| [haven-clients-experimental](https://github.com/openfilebot/haven-clients-experimental) | Unspecified | Pending |
-| [haven-core](https://github.com/openfilebot/haven-core) | Gnuplot | Pending |
+| [haven-clients-experimental](https://github.com/openfilebot/haven-clients-experimental) | Unspecified | [Client template](reference-boundaries.md) |
+| [haven-core](https://github.com/openfilebot/haven-core) | Gnuplot | [TypeScript kernel and P model](reference-boundaries.md) |
 | [haven-dapp](https://github.com/openfilebot/haven-dapp) | TypeScript | [Standalone video app and SDK aliases](web-apps.md) |
 | [haven-mobile](https://github.com/openfilebot/haven-mobile) | Kotlin | [Trade panel and Android CI](mobile-quotes.md) |
 | [haven-trade](https://github.com/openfilebot/haven-trade) | TypeScript | [Embedded and standalone trade](web-apps.md) |
@@ -42,4 +42,4 @@ Public repositories under openfilebot as of 2026-12-31. A linked path means that
 | [webos-openfilebot](https://github.com/openfilebot/webos-openfilebot) | Dart | [Native playback and packaging](tv-playback.md) |
 | [xmtp-bridge](https://github.com/openfilebot/xmtp-bridge) | Rust | [Messaging relay and routing](services.md#message-relay) |
 
-Checkpoint: 29 repositories traced, 1 map host, 5 pending. Next: classify remaining public repositories by executable, reference, catalog or organization role. Then consolidate the ecosystem overview and cross-check coverage. Still open: CLI extension pin, Android cache resolution, CLI draft propagation through upload and sync, host wallet and publishing plugins, remaining dsh-arr tools and Rust CLI.
+Checkpoint: 30 implementation traces, 4 reference or discovery repositories, 1 map host, 0 pending classifications. Next: consolidate the ecosystem overview and cross-check coverage. Still open: CLI extension pin, Android cache resolution, CLI draft propagation through upload and sync, host wallet and publishing plugins, remaining dsh-arr tools and Rust CLI. The kernel integration test also expects an adapter directory absent from its pinned tree.
