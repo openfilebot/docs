@@ -6,6 +6,8 @@ Read left to right for prerequisites and right to left for impact. Each row desc
 
 | Consumer | Provider | Kind and contract | Evidence |
 | --- | --- | --- | --- |
+| haven-mobile | ic-kotlin | Direct Maven dependencies: ic-agent and ic-kotlin 0.3.0 | [Consumer](https://github.com/openfilebot/haven-mobile/blob/6c36a8413a9b515d9d1179c37584a700463f7bf1/mobile-app/core-haven-aol/build.gradle.kts#L63-L66) · [Producer](https://github.com/openfilebot/ic-kotlin/blob/5648694d63fe6a1d5cc8dc88407fd9ff977af527/build.gradle.kts#L17-L18) |
+| haven-cli | vetkd_py inside haven-cli | Optional icp extra, Git subdirectory pin unresolved; not a fetch from the standalone repository | [Manifest](https://github.com/openfilebot/haven-cli/blob/dfb45fe6860a73a499d0dc87f163a6b11fe15fef/pyproject.toml#L76-L82) · [Import](https://github.com/openfilebot/haven-cli/blob/dfb45fe6860a73a499d0dc87f163a6b11fe15fef/haven_cli/crypto/haven_aol_v3.py#L54-L63) |
 | HavenCTO/web3-shoutbox-platform | xmtp-bridge | Optional XMTP room membership, not a Rust package import | [Room hook](https://github.com/HavenCTO/web3-shoutbox-platform/blob/84115958a5159eaba1d1d8c672d13c3efe228d4f/src/hooks/useShoutboxRoom.ts#L94-L107) · [Relay frontend](https://github.com/openfilebot/xmtp-bridge/blob/b39bc69fe361fd3c597f4c15407f9e70a49d82f0/crates/frontend-shoutbox/src/lib.rs#L1-L22) |
 | xmtp-bridge | Signal and shoutbox frontends | Direct workspace dependencies, enabled separately at runtime | [Manifest](https://github.com/openfilebot/xmtp-bridge/blob/b39bc69fe361fd3c597f4c15407f9e70a49d82f0/crates/bridge/Cargo.toml#L11-L20) · [Selection](https://github.com/openfilebot/xmtp-bridge/blob/b39bc69fe361fd3c597f4c15407f9e70a49d82f0/crates/bridge/src/main.rs#L95-L101) |
 | xmtp-bridge | XMTP agent worker | Local process protocol over pipes | [Supervisor](https://github.com/openfilebot/xmtp-bridge/blob/b39bc69fe361fd3c597f4c15407f9e70a49d82f0/crates/bridge/src/main.rs#L122-L127) · [Worker](https://github.com/openfilebot/xmtp-bridge/blob/b39bc69fe361fd3c597f4c15407f9e70a49d82f0/crates/agent-link-xmtp/src/main.rs#L1-L12) |
@@ -47,6 +49,9 @@ Read left to right for prerequisites and right to left for impact. Each row desc
 | dsh-rhythm | StepMania Online | Optional HTTPS pack search | [Adapter](https://github.com/openfilebot/dsh-rhythm/blob/b7695bc3831fe3b59b51a823f9de5f0228e5c736/src/catalog.ts#L132-L144) |
 
 ## Reverse lookup
+
+- **ic-kotlin:** transport response changes affect [Haven Mobile polling](ic-clients.md). The mobile app defines its own polling policy.
+- **vetkd_py:** the [CLI copy and standalone extension](ic-clients.md) have matching Rust entry points but separate manifests. A standalone release does not automatically change the CLI dependency.
 
 - **XMTP room membership:** check the [shoutbox hook and relay frontend](services.md#message-relay) together. The widget does not invoke the relay as an HTTP endpoint.
 - **Quickwit:** ingestion failures affect [indexer progress](services.md#arkiv-indexing). A direct Arkiv query in a client is not evidence that it reads Quickwit.

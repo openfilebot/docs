@@ -30,16 +30,16 @@ Public repositories under openfilebot as of 2026-12-31. A linked path means that
 | [haven-trade](https://github.com/openfilebot/haven-trade) | TypeScript | [Embedded and standalone trade](web-apps.md) |
 | [haven-tunes](https://github.com/openfilebot/haven-tunes) | TypeScript | [Entity sync and bridge](desktop-clients.md) |
 | [haven-wear](https://github.com/openfilebot/haven-wear) | Kotlin | [Watch playback and session reuse](android-playback.md) |
-| [ic-kotlin](https://github.com/openfilebot/ic-kotlin) | Kotlin | Pending |
+| [ic-kotlin](https://github.com/openfilebot/ic-kotlin) | Kotlin | [Maven modules and mobile transport](ic-clients.md) |
 | [launch-kotlin-sdk](https://github.com/openfilebot/launch-kotlin-sdk) | Kotlin | [Uniswap quote and provider](mobile-quotes.md) |
 | [mint-club-kotlin-sdk](https://github.com/openfilebot/mint-club-kotlin-sdk) | Kotlin | [Independent bond quote path](mobile-quotes.md) |
 | [openfilebot](https://github.com/openfilebot/openfilebot) | TypeScript | [MausBot media profiles](agent-host.md) |
 | [openfilebot-eval](https://github.com/openfilebot/openfilebot-eval) | JavaScript | [Music evaluation and fixture boundary](evaluation.md) |
 | [quest-openfilebot](https://github.com/openfilebot/quest-openfilebot) | Kotlin | [Quest playback and storage selection](android-playback.md) |
 | [redhaven](https://github.com/openfilebot/redhaven) | TypeScript | [Board source alias and SDK bridge](desktop-clients.md) |
-| [vetkd_py](https://github.com/openfilebot/vetkd_py) | Rust | Pending |
+| [vetkd_py](https://github.com/openfilebot/vetkd_py) | Rust | [Standalone extension and CLI copy](ic-clients.md) |
 | [web3-desktop](https://github.com/openfilebot/web3-desktop) | TypeScript | [Bridge host and media integration](web-apps.md) |
 | [webos-openfilebot](https://github.com/openfilebot/webos-openfilebot) | Dart | [Native playback and packaging](tv-playback.md) |
 | [xmtp-bridge](https://github.com/openfilebot/xmtp-bridge) | Rust | [Messaging relay and routing](services.md#message-relay) |
 
-Checkpoint: 27 repositories traced, 1 map host, 7 pending. Next: inspect ic-kotlin and vetkd_py and verify the actual package boundaries in their consumers. Still open: Android cache resolution, CLI draft propagation through upload and sync, host wallet and publishing plugins, remaining dsh-arr tools and Rust CLI.
+Checkpoint: 29 repositories traced, 1 map host, 5 pending. Next: classify remaining public repositories by executable, reference, catalog or organization role. Then consolidate the ecosystem overview and cross-check coverage. Still open: CLI extension pin, Android cache resolution, CLI draft propagation through upload and sync, host wallet and publishing plugins, remaining dsh-arr tools and Rust CLI.

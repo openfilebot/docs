@@ -27,6 +27,8 @@ For agent testing, [trace a music evaluation](evaluation.md) to see which pieces
 
 For background services, [follow a message or an index update](services.md). The XMTP relay preserves conversation routing; the Arkiv indexer preserves block progress. Neither is a prerequisite of the other in the inspected paths.
 
+For mobile and CLI integrations, [compare IC client packaging](ic-clients.md). Follow a mobile request through the Kotlin transport or check which Python extension the CLI requests.
+
 For change impact, use the [dependency index](dependencies.md). For scope and remaining work, use the [repository inventory](inventory.md).
 
 These are static implementation views, not a claim that every plugin is deployed. Arrows name calls or data movement. Dotted arrows indicate optional paths. Each step down narrows the scope; a repository is not necessarily a process.
