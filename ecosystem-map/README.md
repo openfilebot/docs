@@ -1,0 +1,14 @@
+# OpenFileBot ecosystem map
+
+Start with a user action, then follow it down to the code that implements it. The first path answers a specific question: **why can an agent find a chart but not download it?**
+
+| Level | Question | View |
+| --- | --- | --- |
+| L1 · Context | Who uses the system and what does it rely on? | [Catalog discovery](01-context.md) |
+| L2 · Runtime | Which parts run together and where does state live? | [Agent host and storage](02-runtime.md) |
+| L3 · Components | Which repository supplies each interface? | [Discovery and download](03-components.md) |
+| L4 · Code | What happens to one selected result? | [Reference lifecycle](04-reference-lifecycle.md) |
+
+For change impact, use the [dependency index](dependencies.md). For scope and remaining work, use the [repository inventory](inventory.md).
+
+These are static implementation views, not a claim that every plugin is deployed. Arrows name calls or data movement. Dotted arrows indicate optional paths. Each step down narrows the scope; a repository is not necessarily a process.

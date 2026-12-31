@@ -1,0 +1,45 @@
+# Repository inventory
+
+[Map](README.md) / [Dependency index](dependencies.md)
+
+Public repositories under openfilebot as of 2026-12-31. A linked path means that specific integration was traced, not that the entire repository was reviewed. Language is GitHub metadata, not evidence of a dependency.
+
+| Repository | Primary language | Coverage |
+| --- | --- | --- |
+| [.github](https://github.com/openfilebot/.github) | Unspecified | Pending |
+| [FeetOnFire](https://github.com/openfilebot/FeetOnFire) | TypeScript | Pending |
+| [FingersOnFire](https://github.com/openfilebot/FingersOnFire) | Kotlin | Pending |
+| [arkiv-quickwit-indexer](https://github.com/openfilebot/arkiv-quickwit-indexer) | Rust | Pending |
+| [awesome-haven](https://github.com/openfilebot/awesome-haven) | HTML | Pending |
+| [docs](https://github.com/openfilebot/docs) | TypeScript | Map host |
+| [dsh-arr](https://github.com/openfilebot/dsh-arr) | TypeScript | Pending |
+| [dsh-rhythm](https://github.com/openfilebot/dsh-rhythm) | TypeScript | [Rhythm acquisition](03-components.md) |
+| [dsh-tool-download](https://github.com/openfilebot/dsh-tool-download) | TypeScript | [Rhythm acquisition](03-components.md) |
+| [fairhaven](https://github.com/openfilebot/fairhaven) | TypeScript | Pending |
+| [foc-local-first-android](https://github.com/openfilebot/foc-local-first-android) | Unspecified | Pending |
+| [foc-local-first-rs](https://github.com/openfilebot/foc-local-first-rs) | Rust | Pending |
+| [googlebook-openfilebot](https://github.com/openfilebot/googlebook-openfilebot) | Kotlin | Pending |
+| [haven-aol](https://github.com/openfilebot/haven-aol) | TypeScript | Pending |
+| [haven-bay](https://github.com/openfilebot/haven-bay) | TypeScript | Pending |
+| [haven-cdn](https://github.com/openfilebot/haven-cdn) | Unspecified | Pending |
+| [haven-cli](https://github.com/openfilebot/haven-cli) | Python | Pending |
+| [haven-clients-experimental](https://github.com/openfilebot/haven-clients-experimental) | Unspecified | Pending |
+| [haven-core](https://github.com/openfilebot/haven-core) | Gnuplot | Pending |
+| [haven-dapp](https://github.com/openfilebot/haven-dapp) | TypeScript | Pending |
+| [haven-mobile](https://github.com/openfilebot/haven-mobile) | Kotlin | Pending |
+| [haven-trade](https://github.com/openfilebot/haven-trade) | TypeScript | Pending |
+| [haven-tunes](https://github.com/openfilebot/haven-tunes) | TypeScript | Pending |
+| [haven-wear](https://github.com/openfilebot/haven-wear) | Kotlin | Pending |
+| [ic-kotlin](https://github.com/openfilebot/ic-kotlin) | Kotlin | Pending |
+| [launch-kotlin-sdk](https://github.com/openfilebot/launch-kotlin-sdk) | Kotlin | Pending |
+| [mint-club-kotlin-sdk](https://github.com/openfilebot/mint-club-kotlin-sdk) | Kotlin | Pending |
+| [openfilebot](https://github.com/openfilebot/openfilebot) | TypeScript | Pending |
+| [openfilebot-eval](https://github.com/openfilebot/openfilebot-eval) | JavaScript | Pending |
+| [quest-openfilebot](https://github.com/openfilebot/quest-openfilebot) | Kotlin | Pending |
+| [redhaven](https://github.com/openfilebot/redhaven) | TypeScript | Pending |
+| [vetkd_py](https://github.com/openfilebot/vetkd_py) | Rust | Pending |
+| [web3-desktop](https://github.com/openfilebot/web3-desktop) | TypeScript | Pending |
+| [webos-openfilebot](https://github.com/openfilebot/webos-openfilebot) | Dart | Pending |
+| [xmtp-bridge](https://github.com/openfilebot/xmtp-bridge) | Rust | Pending |
+
+Next: trace the agent host and plugin loading, then publishing and storage, client consumption, and shared SDKs. Verify both ends of every cross-repository edge before adding it. Keep shared formats distinct from code imports.
