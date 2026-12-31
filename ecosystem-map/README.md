@@ -17,6 +17,8 @@ For TV playback, follow [a webOS media request into Rust](tv-playback.md). Unlik
 
 For headset and watch playback, [compare Quest and Wear OS](android-playback.md). Follow a seek through Media3 and see which cache APIs each app actually calls.
 
+For mobile trading, [trace a gate-token quote](mobile-quotes.md). Compare the SDK the app loads with the separate Mint Club library, and see how CI supplies local Maven artifacts.
+
 For change impact, use the [dependency index](dependencies.md). For scope and remaining work, use the [repository inventory](inventory.md).
 
 These are static implementation views, not a claim that every plugin is deployed. Arrows name calls or data movement. Dotted arrows indicate optional paths. Each step down narrows the scope; a repository is not necessarily a process.

@@ -6,6 +6,9 @@ Read left to right for prerequisites and right to left for impact. Each row desc
 
 | Consumer | Provider | Kind and contract | Evidence |
 | --- | --- | --- | --- |
+| haven-mobile | launch-kotlin-sdk | Direct Maven dependencies: uniswap-sdk and uniswap-sdk-flow 1.0.0 | [Aliases](https://github.com/openfilebot/haven-mobile/blob/6c36a8413a9b515d9d1179c37584a700463f7bf1/mobile-app/gradle/libs.versions.toml#L17-L27) · [Imports](https://github.com/openfilebot/haven-mobile/blob/6c36a8413a9b515d9d1179c37584a700463f7bf1/mobile-app/feature-watch/build.gradle.kts#L32-L34) · [Producer](https://github.com/openfilebot/launch-kotlin-sdk/blob/990182d66af30c0559b60d4c43caa1c04fd8b09f/build.gradle.kts#L5-L10) |
+| haven-mobile | foc-local-first-android | Direct Maven dependency, 0.11.0 requested; artifact resolution unverified | [Declaration](https://github.com/openfilebot/haven-mobile/blob/6c36a8413a9b515d9d1179c37584a700463f7bf1/mobile-app/core-cache/build.gradle.kts#L11-L15) · [Adapter](https://github.com/openfilebot/haven-mobile/blob/6c36a8413a9b515d9d1179c37584a700463f7bf1/mobile-app/core-cache/src/main/kotlin/haven/mobile/core/cache/HavenCacheImpl.kt#L142-L174) |
+| uniswap-sdk-flow | uniswap-sdk | Direct Gradle project API within launch-kotlin-sdk | [Module dependency](https://github.com/openfilebot/launch-kotlin-sdk/blob/990182d66af30c0559b60d4c43caa1c04fd8b09f/uniswap-sdk-flow/build.gradle.kts#L1-L10) |
 | quest-openfilebot | foc-local-first-android | Direct Maven dependency via core-cache, 0.11.1 | [Version](https://github.com/openfilebot/quest-openfilebot/blob/3ad24e47317c85d57aca3b83b750531ebf8dce15/gradle/libs.versions.toml#L56) · [Import](https://github.com/openfilebot/quest-openfilebot/blob/3ad24e47317c85d57aca3b83b750531ebf8dce15/core-cache/build.gradle.kts#L14) · [Calls](https://github.com/openfilebot/quest-openfilebot/blob/3ad24e47317c85d57aca3b83b750531ebf8dce15/core-cache/src/main/kotlin/haven/mobile/core/cache/HavenCacheImpl.kt#L230-L254) |
 | haven-wear | foc-local-first-android | Direct Maven dependency via app, 0.8.0 | [Version](https://github.com/openfilebot/haven-wear/blob/5b1381b6e1f05e2380049747d2de157077a8e8d4/gradle/libs.versions.toml#L25) · [Import](https://github.com/openfilebot/haven-wear/blob/5b1381b6e1f05e2380049747d2de157077a8e8d4/app/build.gradle.kts#L128) · [Call](https://github.com/openfilebot/haven-wear/blob/5b1381b6e1f05e2380049747d2de157077a8e8d4/app/src/main/kotlin/haven/mobile/core/cache/HavenCacheImpl.kt#L144-L151) |
 | webos-openfilebot | foc-local-first-rs | Vendored source: foc-core, foc-cache and foc-ffi, not foc-cli | [Copy script](https://github.com/openfilebot/webos-openfilebot/blob/c5ad6adcf5f4b77656ad695f03d3dba1cfd276f8/tool/sync_foc_vendor.sh#L9-L17) · [Local path dependency](https://github.com/openfilebot/webos-openfilebot/blob/c5ad6adcf5f4b77656ad695f03d3dba1cfd276f8/packages/haven_native/rust/Cargo.toml#L31-L33) |
@@ -25,6 +28,10 @@ Read left to right for prerequisites and right to left for impact. Each row desc
 | dsh-rhythm | StepMania Online | Optional HTTPS pack search | [Adapter](https://github.com/openfilebot/dsh-rhythm/blob/b7695bc3831fe3b59b51a823f9de5f0228e5c736/src/catalog.ts#L132-L144) |
 
 ## Reverse lookup
+
+- **launch-kotlin-sdk:** changes to provider lookup, exact-input requests or quote responses affect [HavenTrade and TradePanel](mobile-quotes.md). The Mint Club SDK is not on that call path.
+- **mint-club-kotlin-sdk:** the [bond reserve API](mobile-quotes.md) is distinct from the mobile v4 quoter. No active consumer is inferred from historical comments.
+- **Mobile cache builds:** [Haven Mobile CI](mobile-quotes.md) builds the Android cache from a checkout. Compare its artifact version with the app declaration before attributing a regression to a particular source revision.
 
 - **foc-local-first-rs:** upstream commits do not change TV builds until the source is copied. Compare [three divergent source files](tv-playback.md) before updating. For ABI changes check both the Rust re-exports and Dart bindings. The [Android app](guitar-library.md) uses a separate Maven artifact.
 

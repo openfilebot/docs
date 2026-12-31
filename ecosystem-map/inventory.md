@@ -26,13 +26,13 @@ Public repositories under openfilebot as of 2026-12-31. A linked path means that
 | [haven-clients-experimental](https://github.com/openfilebot/haven-clients-experimental) | Unspecified | Pending |
 | [haven-core](https://github.com/openfilebot/haven-core) | Gnuplot | Pending |
 | [haven-dapp](https://github.com/openfilebot/haven-dapp) | TypeScript | Pending |
-| [haven-mobile](https://github.com/openfilebot/haven-mobile) | Kotlin | Pending |
+| [haven-mobile](https://github.com/openfilebot/haven-mobile) | Kotlin | [Trade panel and Android CI](mobile-quotes.md) |
 | [haven-trade](https://github.com/openfilebot/haven-trade) | TypeScript | Pending |
 | [haven-tunes](https://github.com/openfilebot/haven-tunes) | TypeScript | Pending |
 | [haven-wear](https://github.com/openfilebot/haven-wear) | Kotlin | [Watch playback and session reuse](android-playback.md) |
 | [ic-kotlin](https://github.com/openfilebot/ic-kotlin) | Kotlin | Pending |
-| [launch-kotlin-sdk](https://github.com/openfilebot/launch-kotlin-sdk) | Kotlin | Pending |
-| [mint-club-kotlin-sdk](https://github.com/openfilebot/mint-club-kotlin-sdk) | Kotlin | Pending |
+| [launch-kotlin-sdk](https://github.com/openfilebot/launch-kotlin-sdk) | Kotlin | [Uniswap quote and provider](mobile-quotes.md) |
+| [mint-club-kotlin-sdk](https://github.com/openfilebot/mint-club-kotlin-sdk) | Kotlin | [Independent bond quote path](mobile-quotes.md) |
 | [openfilebot](https://github.com/openfilebot/openfilebot) | TypeScript | [MausBot media profiles](agent-host.md) |
 | [openfilebot-eval](https://github.com/openfilebot/openfilebot-eval) | JavaScript | Pending |
 | [quest-openfilebot](https://github.com/openfilebot/quest-openfilebot) | Kotlin | [Quest playback and storage selection](android-playback.md) |
@@ -42,4 +42,4 @@ Public repositories under openfilebot as of 2026-12-31. A linked path means that
 | [webos-openfilebot](https://github.com/openfilebot/webos-openfilebot) | Dart | [Native playback and packaging](tv-playback.md) |
 | [xmtp-bridge](https://github.com/openfilebot/xmtp-bridge) | Rust | Pending |
 
-Checkpoint: 11 repositories traced, 1 map host, 23 pending. Next: trace haven-mobile and check for shared SDK dependencies across the Android clients. Still open: CLI draft propagation through upload and sync, host wallet and publishing plugins, remaining dsh-arr tools and Rust CLI.
+Checkpoint: 14 repositories traced, 1 map host, 20 pending. Next: trace haven-trade and haven-dapp to distinguish web protocol use from shared packages. Still open: mobile cache resolution, CLI draft propagation through upload and sync, host wallet and publishing plugins, remaining dsh-arr tools and Rust CLI.
