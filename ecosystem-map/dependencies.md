@@ -6,8 +6,8 @@ Read left to right for prerequisites and right to left for impact. Each row desc
 
 | Consumer | Provider | Kind and contract | Evidence |
 | --- | --- | --- | --- |
-| haven-core CLI | Local kernel and ProviderStub | Direct, in process; optional pipeline replaces the default route | [Event path](reference-boundaries.md) |
-| haven-core integration test | Local adapter tree | Test-only relative imports; unresolved in pinned tree | [Imports](https://github.com/openfilebot/haven-core/blob/6be709ad34d61251992558daf5233e271bbbfaa3/src/integration-test.ts#L31-L38) |
+| Archived haven-core CLI | Local kernel and ProviderStub | Direct, in process; optional pipeline replaces the default route | [Event path](reference-boundaries.md) |
+| Archived haven-core integration test | Local adapter tree | Test-only relative imports; unresolved in pinned tree | [Imports](https://github.com/openfilebot/haven-core/blob/6be709ad34d61251992558daf5233e271bbbfaa3/src/integration-test.ts#L31-L38) |
 | awesome-haven | awesome-lint | CI only, not a browser dependency | [Workflow](https://github.com/openfilebot/awesome-haven/blob/12addb00e754c11f72fe35b8d17f319876f89288/.github/workflows/lint.yml#L1-L12) |
 | .github, awesome-haven, haven-clients-experimental, haven-cdn | Haven documentation and protocol concepts | Navigation, templates or design only; not runtime consumers | [Classification](reference-boundaries.md) |
 | haven-mobile | ic-kotlin | Direct Maven dependencies: ic-agent and ic-kotlin 0.3.0 | [Consumer](https://github.com/openfilebot/haven-mobile/blob/6c36a8413a9b515d9d1179c37584a700463f7bf1/mobile-app/core-haven-aol/build.gradle.kts#L63-L66) · [Producer](https://github.com/openfilebot/ic-kotlin/blob/5648694d63fe6a1d5cc8dc88407fd9ff977af527/build.gradle.kts#L17-L18) |
@@ -54,7 +54,9 @@ Read left to right for prerequisites and right to left for impact. Each row desc
 
 ## Reverse lookup
 
-- **ProviderStub and adapter interfaces:** the default haven-core CLI uses the stub; adapter changes concern the separate integration harness. See [kernel boundaries](reference-boundaries.md).
+- **OpenFileBot lineage:** [haven-core](reference-boundaries.md) is the archived predecessor of [OpenFileBot](agent-host.md), not a runtime prerequisite.
+
+- **ProviderStub and adapter interfaces:** the archived haven-core CLI uses the stub; adapter changes concern the separate integration harness. See [kernel boundaries](reference-boundaries.md).
 - **awesome-lint:** affects catalog CI only. Changes to Haven protocol terminology may also require [reference updates](reference-boundaries.md), not redeployments.
 
 - **ic-kotlin:** transport response changes affect [Haven Mobile polling](ic-clients.md). The mobile app defines its own polling policy.

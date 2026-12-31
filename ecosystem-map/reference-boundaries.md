@@ -1,21 +1,24 @@
-# Agent kernel and reference repositories
+# Archived agent kernel and reference repositories
 
 [Map](README.md) / [Dependency index](dependencies.md) / [Inventory](inventory.md)
 
-## Context: two agent entry points
+## Context: OpenFileBot and its predecessor
+
+[haven-core](https://github.com/openfilebot/haven-core) is the **archived predecessor to [OpenFileBot](agent-host.md)**. The diagrams record project history, not two production services running together.
 
 The [OpenFileBot host](agent-host.md) loads plugins. By contrast, [haven-core](https://github.com/openfilebot/haven-core/blob/6be709ad34d61251992558daf5233e271bbbfaa3/package.json#L5-L23) starts its own TypeScript CLI with `npm run start:cli` and declares no production npm dependencies. Shared terms such as wallet and treasury do not establish a package relationship.
 
 ```mermaid
 flowchart LR
-  Operator -->|terminal| CLI["haven-core CLI"]
+  Operator -->|terminal| CLI["Archived haven-core CLI"]
   CLI --> Kernel["In-process kernel"]
   Kernel --> Stub["Local provider stub"]
   User["Chat user"] --> Host["OpenFileBot host"]
+  CLI ---|historical predecessor only| Host
   Host --> Plugins["DSH plugins"]
 ```
 
-## Runtime and components
+## Historical runtime and components
 
 The [CLI](https://github.com/openfilebot/haven-core/blob/6be709ad34d61251992558daf5233e271bbbfaa3/src/index.ts#L29-L72) registers an outbound callback and demo tools before startup. The [constructor](https://github.com/openfilebot/haven-core/blob/6be709ad34d61251992558daf5233e271bbbfaa3/src/kernel.ts#L62-L97) wires five core machines plus a provider stub into one registry. The [P project](https://github.com/openfilebot/haven-core/blob/6be709ad34d61251992558daf5233e271bbbfaa3/spec/sovereign-agent.pproj#L3-L37) lists model inputs including extension machines and safety specifications. Those inputs are not a deployment manifest.
 

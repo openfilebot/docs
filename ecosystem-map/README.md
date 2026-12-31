@@ -29,7 +29,7 @@ For background services, [follow a message or an index update](services.md). The
 
 For mobile and CLI integrations, [compare IC client packaging](ic-clients.md). Follow a mobile request through the Kotlin transport or check which Python extension the CLI requests.
 
-For the standalone [agent kernel and reference repositories](reference-boundaries.md), follow a CLI message through the stub provider and distinguish working code from templates, catalogs and proposals.
+For the archived [predecessor to OpenFileBot](reference-boundaries.md), follow a haven-core CLI message through its stub provider. This historical trace is separate from the current [agent host](agent-host.md).
 
 For change impact, use the [dependency index](dependencies.md). For scope and remaining work, use the [repository inventory](inventory.md).
 

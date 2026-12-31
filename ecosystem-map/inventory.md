@@ -24,7 +24,7 @@ Public repositories under openfilebot as of 2026-12-31. A linked path means that
 | [haven-cdn](https://github.com/openfilebot/haven-cdn) | Unspecified | [Design only](reference-boundaries.md) |
 | [haven-cli](https://github.com/openfilebot/haven-cli) | Python | [Guitar publication inputs](guitar-library.md) |
 | [haven-clients-experimental](https://github.com/openfilebot/haven-clients-experimental) | Unspecified | [Client template](reference-boundaries.md) |
-| [haven-core](https://github.com/openfilebot/haven-core) | Gnuplot | [TypeScript kernel and P model](reference-boundaries.md) |
+| [haven-core](https://github.com/openfilebot/haven-core) | Gnuplot | [Archived predecessor to OpenFileBot: TypeScript kernel and P model](reference-boundaries.md) |
 | [haven-dapp](https://github.com/openfilebot/haven-dapp) | TypeScript | [Standalone video app and SDK aliases](web-apps.md) |
 | [haven-mobile](https://github.com/openfilebot/haven-mobile) | Kotlin | [Trade panel and Android CI](mobile-quotes.md) |
 | [haven-trade](https://github.com/openfilebot/haven-trade) | TypeScript | [Embedded and standalone trade](web-apps.md) |
@@ -42,4 +42,4 @@ Public repositories under openfilebot as of 2026-12-31. A linked path means that
 | [webos-openfilebot](https://github.com/openfilebot/webos-openfilebot) | Dart | [Native playback and packaging](tv-playback.md) |
 | [xmtp-bridge](https://github.com/openfilebot/xmtp-bridge) | Rust | [Messaging relay and routing](services.md#message-relay) |
 
-Checkpoint: 30 implementation traces, 4 reference or discovery repositories, 1 map host, 0 pending classifications. Next: consolidate the ecosystem overview and cross-check coverage. Still open: CLI extension pin, Android cache resolution, CLI draft propagation through upload and sync, host wallet and publishing plugins, remaining dsh-arr tools and Rust CLI. The kernel integration test also expects an adapter directory absent from its pinned tree.
+Checkpoint: 30 implementation traces (including the archived haven-core predecessor), 4 reference or discovery repositories, 1 map host, 0 pending classifications. Next: consolidate the ecosystem overview and cross-check coverage. Still open: CLI extension pin, Android cache resolution, CLI draft propagation through upload and sync, host wallet and publishing plugins, remaining dsh-arr tools and Rust CLI.

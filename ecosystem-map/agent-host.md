@@ -1,5 +1,7 @@
 # Which tools does an agent actually get?
 
+OpenFileBot succeeded the [archived haven-core kernel](reference-boundaries.md). The plugin paths here belong to OpenFileBot, not to that earlier kernel.
+
 [Map](README.md) / [Dependency index](dependencies.md) / [Rhythm lifecycle](04-reference-lifecycle.md)
 
 ## L1 · Search and selection
