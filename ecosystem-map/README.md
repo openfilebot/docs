@@ -15,6 +15,8 @@ For the guitar game, follow [a catalog entry into the offline library](guitar-li
 
 For TV playback, follow [a webOS media request into Rust](tv-playback.md). Unlike the Android client, this build carries its own copy of the storage engine.
 
+For headset and watch playback, [compare Quest and Wear OS](android-playback.md). Follow a seek through Media3 and see which cache APIs each app actually calls.
+
 For change impact, use the [dependency index](dependencies.md). For scope and remaining work, use the [repository inventory](inventory.md).
 
 These are static implementation views, not a claim that every plugin is deployed. Arrows name calls or data movement. Dotted arrows indicate optional paths. Each step down narrows the scope; a repository is not necessarily a process.
