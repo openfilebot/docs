@@ -8,7 +8,7 @@ Public repositories under openfilebot as of 2026-12-31. A linked path means that
 | --- | --- | --- |
 | [.github](https://github.com/openfilebot/.github) | Unspecified | Pending |
 | [FeetOnFire](https://github.com/openfilebot/FeetOnFire) | TypeScript | Pending |
-| [FingersOnFire](https://github.com/openfilebot/FingersOnFire) | Kotlin | Pending |
+| [FingersOnFire](https://github.com/openfilebot/FingersOnFire) | Kotlin | [Song index and offline library](guitar-library.md) |
 | [arkiv-quickwit-indexer](https://github.com/openfilebot/arkiv-quickwit-indexer) | Rust | Pending |
 | [awesome-haven](https://github.com/openfilebot/awesome-haven) | HTML | Pending |
 | [docs](https://github.com/openfilebot/docs) | TypeScript | Map host |
@@ -16,13 +16,13 @@ Public repositories under openfilebot as of 2026-12-31. A linked path means that
 | [dsh-rhythm](https://github.com/openfilebot/dsh-rhythm) | TypeScript | [Rhythm acquisition](03-components.md) |
 | [dsh-tool-download](https://github.com/openfilebot/dsh-tool-download) | TypeScript | [Rhythm acquisition](03-components.md) |
 | [fairhaven](https://github.com/openfilebot/fairhaven) | TypeScript | Pending |
-| [foc-local-first-android](https://github.com/openfilebot/foc-local-first-android) | Unspecified | Pending |
+| [foc-local-first-android](https://github.com/openfilebot/foc-local-first-android) | Unspecified | [Android cache integration](guitar-library.md) |
 | [foc-local-first-rs](https://github.com/openfilebot/foc-local-first-rs) | Rust | Pending |
 | [googlebook-openfilebot](https://github.com/openfilebot/googlebook-openfilebot) | Kotlin | Pending |
 | [haven-aol](https://github.com/openfilebot/haven-aol) | TypeScript | Pending |
 | [haven-bay](https://github.com/openfilebot/haven-bay) | TypeScript | Pending |
 | [haven-cdn](https://github.com/openfilebot/haven-cdn) | Unspecified | Pending |
-| [haven-cli](https://github.com/openfilebot/haven-cli) | Python | Pending |
+| [haven-cli](https://github.com/openfilebot/haven-cli) | Python | [Guitar publication inputs](guitar-library.md) |
 | [haven-clients-experimental](https://github.com/openfilebot/haven-clients-experimental) | Unspecified | Pending |
 | [haven-core](https://github.com/openfilebot/haven-core) | Gnuplot | Pending |
 | [haven-dapp](https://github.com/openfilebot/haven-dapp) | TypeScript | Pending |
@@ -42,4 +42,4 @@ Public repositories under openfilebot as of 2026-12-31. A linked path means that
 | [webos-openfilebot](https://github.com/openfilebot/webos-openfilebot) | Dart | Pending |
 | [xmtp-bridge](https://github.com/openfilebot/xmtp-bridge) | Rust | Pending |
 
-Checkpoint: 4 repositories traced for media acquisition, 1 map host, 30 pending. Next: trace publishing and storage, then client consumption and shared SDKs. The host's wallet and publishing plugins and the remaining dsh-arr tools still need deeper review. Keep shared formats distinct from code imports.
+Checkpoint: 7 repositories traced across media acquisition and guitar delivery, 1 map host, 27 pending. Next: compare Rust storage with the webOS client and check whether it imports or vendors the engine. Still open: CLI draft propagation through upload and sync, host wallet and publishing plugins, remaining dsh-arr tools.

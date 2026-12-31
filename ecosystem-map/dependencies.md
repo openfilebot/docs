@@ -6,6 +6,10 @@ Read left to right for prerequisites and right to left for impact. Each row desc
 
 | Consumer | Provider | Kind and contract | Evidence |
 | --- | --- | --- | --- |
+| FingersOnFire | haven-cli guitar output | Protocol only: Arkiv group and Feedpak format, not an import | [Draft](https://github.com/openfilebot/haven-cli/blob/dfb45fe6860a73a499d0dc87f163a6b11fe15fef/haven_cli/plugins/builtin/ignition_catalog/core.py#L149-L163) · [Reader](https://github.com/openfilebot/FingersOnFire/blob/4d9e2f96b1ae7f1d4540650f464b4b2986278624/core/src/main/kotlin/fingersonfire/own/Library.kt#L104-L151) |
+| FingersOnFire | foc-local-first-android | Direct Maven dependency: io.github.haven-hvn:foc-cache:0.11.1 | [Consumer](https://github.com/openfilebot/FingersOnFire/blob/4d9e2f96b1ae7f1d4540650f464b4b2986278624/app/build.gradle.kts#L72-L74) · [Producer](https://github.com/openfilebot/foc-local-first-android/blob/8a8d10f92e4fba4c454b484518c5161df2eae419/build.gradle.kts#L7-L10) |
+| haven-cli | psarc2feedpak | Optional guitar extra, required for new conversions | [Pin](https://github.com/openfilebot/haven-cli/blob/dfb45fe6860a73a499d0dc87f163a6b11fe15fef/pyproject.toml#L63-L65) · [Call](https://github.com/openfilebot/haven-cli/blob/dfb45fe6860a73a499d0dc87f163a6b11fe15fef/haven_cli/plugins/builtin/ignition_catalog/feedpak.py#L30-L60) |
+| openfilebot | psarc2feedpak | MausBot build installs the same converter revision | [Install script](https://github.com/openfilebot/openfilebot/blob/19907e18a779e20c688af12911af9638f4732a5d/docker/rhythm/install.sh#L7-L11) |
 | openfilebot | dsh-arr | Direct build input: Prowlarr and Gazelle, plus Simkl and Tag for MausBot | [Checkout and selection](https://github.com/openfilebot/openfilebot/blob/19907e18a779e20c688af12911af9638f4732a5d/docker/media-sources.sh#L18-L40) |
 | openfilebot | dsh-tool-download | Direct build input and core profile plugin | [Pin](https://github.com/openfilebot/openfilebot/blob/19907e18a779e20c688af12911af9638f4732a5d/docker/media-sources.sh#L20-L21) · [Registration](https://github.com/openfilebot/openfilebot/blob/19907e18a779e20c688af12911af9638f4732a5d/docker/Dockerfile.mausbot#L244-L254) |
 | openfilebot | dsh-rhythm | Direct build input, profile-specific activation | [Pin](https://github.com/openfilebot/openfilebot/blob/19907e18a779e20c688af12911af9638f4732a5d/docker/media-sources.sh#L22-L23) · [Profiles](https://github.com/openfilebot/openfilebot/blob/19907e18a779e20c688af12911af9638f4732a5d/docker/Dockerfile.mausbot#L248-L254) |
@@ -16,6 +20,9 @@ Read left to right for prerequisites and right to left for impact. Each row desc
 | dsh-rhythm | StepMania Online | Optional HTTPS pack search | [Adapter](https://github.com/openfilebot/dsh-rhythm/blob/b7695bc3831fe3b59b51a823f9de5f0228e5c736/src/catalog.ts#L132-L144) |
 
 ## Reverse lookup
+
+- **foc-local-first-android:** changes to session, stream or local-file APIs affect [FocPieces](https://github.com/openfilebot/FingersOnFire/blob/4d9e2f96b1ae7f1d4540650f464b4b2986278624/app/src/main/kotlin/fingersonfire/app/FocPieces.kt#L39-L74). The app pins a version; a source change alone does not update it.
+- **Guitar publishers:** check [game discovery and playback](guitar-library.md) separately when changing group names, song metadata or the Feedpak manifest. Converter upgrades have two independent pins in the CLI and host image.
 
 - **dsh-arr:** changing the links export affects downloader reference lookup. Changing package directories affects [host image assembly](agent-host.md). Updating a repository head alone does not update the host's default pins.
 
