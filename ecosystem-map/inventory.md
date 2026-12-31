@@ -7,7 +7,7 @@ Public repositories under openfilebot as of 2026-12-31. A linked path means that
 | Repository | Primary language | Coverage |
 | --- | --- | --- |
 | [.github](https://github.com/openfilebot/.github) | Unspecified | Pending |
-| [FeetOnFire](https://github.com/openfilebot/FeetOnFire) | TypeScript | Pending |
+| [FeetOnFire](https://github.com/openfilebot/FeetOnFire) | TypeScript | [Browser wallet startup](desktop-clients.md) |
 | [FingersOnFire](https://github.com/openfilebot/FingersOnFire) | Kotlin | [Song index and offline library](guitar-library.md) |
 | [arkiv-quickwit-indexer](https://github.com/openfilebot/arkiv-quickwit-indexer) | Rust | Pending |
 | [awesome-haven](https://github.com/openfilebot/awesome-haven) | HTML | Pending |
@@ -15,12 +15,12 @@ Public repositories under openfilebot as of 2026-12-31. A linked path means that
 | [dsh-arr](https://github.com/openfilebot/dsh-arr) | TypeScript | [Prowlarr release handoff](agent-host.md) |
 | [dsh-rhythm](https://github.com/openfilebot/dsh-rhythm) | TypeScript | [Rhythm acquisition](03-components.md) |
 | [dsh-tool-download](https://github.com/openfilebot/dsh-tool-download) | TypeScript | [Rhythm acquisition](03-components.md) |
-| [fairhaven](https://github.com/openfilebot/fairhaven) | TypeScript | Pending |
+| [fairhaven](https://github.com/openfilebot/fairhaven) | TypeScript | [Board adapter and SDK bridge](desktop-clients.md) |
 | [foc-local-first-android](https://github.com/openfilebot/foc-local-first-android) | Unspecified | [Android cache integration](guitar-library.md) |
 | [foc-local-first-rs](https://github.com/openfilebot/foc-local-first-rs) | Rust | [Cache, core and FFI source comparison](tv-playback.md) |
 | [googlebook-openfilebot](https://github.com/openfilebot/googlebook-openfilebot) | Kotlin | Pending |
 | [haven-aol](https://github.com/openfilebot/haven-aol) | TypeScript | [TypeScript package and stream player](web-apps.md) |
-| [haven-bay](https://github.com/openfilebot/haven-bay) | TypeScript | Pending |
+| [haven-bay](https://github.com/openfilebot/haven-bay) | TypeScript | [Desktop provider and events](desktop-clients.md) |
 | [haven-cdn](https://github.com/openfilebot/haven-cdn) | Unspecified | Pending |
 | [haven-cli](https://github.com/openfilebot/haven-cli) | Python | [Guitar publication inputs](guitar-library.md) |
 | [haven-clients-experimental](https://github.com/openfilebot/haven-clients-experimental) | Unspecified | Pending |
@@ -28,7 +28,7 @@ Public repositories under openfilebot as of 2026-12-31. A linked path means that
 | [haven-dapp](https://github.com/openfilebot/haven-dapp) | TypeScript | [Standalone video app and SDK aliases](web-apps.md) |
 | [haven-mobile](https://github.com/openfilebot/haven-mobile) | Kotlin | [Trade panel and Android CI](mobile-quotes.md) |
 | [haven-trade](https://github.com/openfilebot/haven-trade) | TypeScript | [Embedded and standalone trade](web-apps.md) |
-| [haven-tunes](https://github.com/openfilebot/haven-tunes) | TypeScript | Pending |
+| [haven-tunes](https://github.com/openfilebot/haven-tunes) | TypeScript | [Entity sync and bridge](desktop-clients.md) |
 | [haven-wear](https://github.com/openfilebot/haven-wear) | Kotlin | [Watch playback and session reuse](android-playback.md) |
 | [ic-kotlin](https://github.com/openfilebot/ic-kotlin) | Kotlin | Pending |
 | [launch-kotlin-sdk](https://github.com/openfilebot/launch-kotlin-sdk) | Kotlin | [Uniswap quote and provider](mobile-quotes.md) |
@@ -36,10 +36,10 @@ Public repositories under openfilebot as of 2026-12-31. A linked path means that
 | [openfilebot](https://github.com/openfilebot/openfilebot) | TypeScript | [MausBot media profiles](agent-host.md) |
 | [openfilebot-eval](https://github.com/openfilebot/openfilebot-eval) | JavaScript | Pending |
 | [quest-openfilebot](https://github.com/openfilebot/quest-openfilebot) | Kotlin | [Quest playback and storage selection](android-playback.md) |
-| [redhaven](https://github.com/openfilebot/redhaven) | TypeScript | Pending |
+| [redhaven](https://github.com/openfilebot/redhaven) | TypeScript | [Board source alias and SDK bridge](desktop-clients.md) |
 | [vetkd_py](https://github.com/openfilebot/vetkd_py) | Rust | Pending |
 | [web3-desktop](https://github.com/openfilebot/web3-desktop) | TypeScript | [Bridge host and media integration](web-apps.md) |
 | [webos-openfilebot](https://github.com/openfilebot/webos-openfilebot) | Dart | [Native playback and packaging](tv-playback.md) |
 | [xmtp-bridge](https://github.com/openfilebot/xmtp-bridge) | Rust | Pending |
 
-Checkpoint: 18 repositories traced, 1 map host, 16 pending. Next: verify the client side of the desktop integrations in haven-tunes, haven-bay, fairhaven, redhaven and FeetOnFire. A host entry alone does not establish usage. Still open: mobile cache resolution, CLI draft propagation through upload and sync, host wallet and publishing plugins, remaining dsh-arr tools and Rust CLI.
+Checkpoint: 23 repositories traced, 1 map host, 11 pending. Next: inspect the agent evaluation and Googlebook runtimes against their host dependencies. Still open: mobile cache resolution, CLI draft propagation through upload and sync, host wallet and publishing plugins, remaining dsh-arr tools and Rust CLI.

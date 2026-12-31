@@ -21,6 +21,8 @@ For mobile trading, [trace a gate-token quote](mobile-quotes.md). Compare the SD
 
 For browser apps, [compare the desktop bridge and shared SDK](web-apps.md). Trade exchanges messages with the desktop, while the video library uses Haven-AOL without joining that bridge.
 
+For the other five [desktop clients](desktop-clients.md), compare local bridge adapters with Haven-AOL and follow Fairhaven's board code into Redhaven.
+
 For change impact, use the [dependency index](dependencies.md). For scope and remaining work, use the [repository inventory](inventory.md).
 
 These are static implementation views, not a claim that every plugin is deployed. Arrows name calls or data movement. Dotted arrows indicate optional paths. Each step down narrows the scope; a repository is not necessarily a process.
