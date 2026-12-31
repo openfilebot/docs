@@ -9,6 +9,8 @@ Start with a user action, then follow it down to the code that implements it. Th
 | L3 · Components | Which repository supplies each interface? | [Discovery and download](03-components.md) |
 | L4 · Code | What happens to one selected result? | [Reference lifecycle](04-reference-lifecycle.md) |
 
+For the deployed shape, follow [how the MausBot image assembles its tools](agent-host.md). It explains why two profiles built from the same sources can offer different searches and why a reference from one process cannot be resolved by another.
+
 For change impact, use the [dependency index](dependencies.md). For scope and remaining work, use the [repository inventory](inventory.md).
 
 These are static implementation views, not a claim that every plugin is deployed. Arrows name calls or data movement. Dotted arrows indicate optional paths. Each step down narrows the scope; a repository is not necessarily a process.

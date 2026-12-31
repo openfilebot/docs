@@ -12,7 +12,7 @@ Public repositories under openfilebot as of 2026-12-31. A linked path means that
 | [arkiv-quickwit-indexer](https://github.com/openfilebot/arkiv-quickwit-indexer) | Rust | Pending |
 | [awesome-haven](https://github.com/openfilebot/awesome-haven) | HTML | Pending |
 | [docs](https://github.com/openfilebot/docs) | TypeScript | Map host |
-| [dsh-arr](https://github.com/openfilebot/dsh-arr) | TypeScript | Pending |
+| [dsh-arr](https://github.com/openfilebot/dsh-arr) | TypeScript | [Prowlarr release handoff](agent-host.md) |
 | [dsh-rhythm](https://github.com/openfilebot/dsh-rhythm) | TypeScript | [Rhythm acquisition](03-components.md) |
 | [dsh-tool-download](https://github.com/openfilebot/dsh-tool-download) | TypeScript | [Rhythm acquisition](03-components.md) |
 | [fairhaven](https://github.com/openfilebot/fairhaven) | TypeScript | Pending |
@@ -33,7 +33,7 @@ Public repositories under openfilebot as of 2026-12-31. A linked path means that
 | [ic-kotlin](https://github.com/openfilebot/ic-kotlin) | Kotlin | Pending |
 | [launch-kotlin-sdk](https://github.com/openfilebot/launch-kotlin-sdk) | Kotlin | Pending |
 | [mint-club-kotlin-sdk](https://github.com/openfilebot/mint-club-kotlin-sdk) | Kotlin | Pending |
-| [openfilebot](https://github.com/openfilebot/openfilebot) | TypeScript | Pending |
+| [openfilebot](https://github.com/openfilebot/openfilebot) | TypeScript | [MausBot media profiles](agent-host.md) |
 | [openfilebot-eval](https://github.com/openfilebot/openfilebot-eval) | JavaScript | Pending |
 | [quest-openfilebot](https://github.com/openfilebot/quest-openfilebot) | Kotlin | Pending |
 | [redhaven](https://github.com/openfilebot/redhaven) | TypeScript | Pending |
@@ -42,4 +42,4 @@ Public repositories under openfilebot as of 2026-12-31. A linked path means that
 | [webos-openfilebot](https://github.com/openfilebot/webos-openfilebot) | Dart | Pending |
 | [xmtp-bridge](https://github.com/openfilebot/xmtp-bridge) | Rust | Pending |
 
-Next: trace the agent host and plugin loading, then publishing and storage, client consumption, and shared SDKs. Verify both ends of every cross-repository edge before adding it. Keep shared formats distinct from code imports.
+Checkpoint: 4 repositories traced for media acquisition, 1 map host, 30 pending. Next: trace publishing and storage, then client consumption and shared SDKs. The host's wallet and publishing plugins and the remaining dsh-arr tools still need deeper review. Keep shared formats distinct from code imports.
