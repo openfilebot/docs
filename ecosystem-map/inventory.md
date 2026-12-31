@@ -9,7 +9,7 @@ Public repositories under openfilebot as of 2026-12-31. A linked path means that
 | [.github](https://github.com/openfilebot/.github) | Unspecified | Pending |
 | [FeetOnFire](https://github.com/openfilebot/FeetOnFire) | TypeScript | [Browser wallet startup](desktop-clients.md) |
 | [FingersOnFire](https://github.com/openfilebot/FingersOnFire) | Kotlin | [Song index and offline library](guitar-library.md) |
-| [arkiv-quickwit-indexer](https://github.com/openfilebot/arkiv-quickwit-indexer) | Rust | Pending |
+| [arkiv-quickwit-indexer](https://github.com/openfilebot/arkiv-quickwit-indexer) | Rust | [Block ingestion and cursor](services.md#arkiv-indexing) |
 | [awesome-haven](https://github.com/openfilebot/awesome-haven) | HTML | Pending |
 | [docs](https://github.com/openfilebot/docs) | TypeScript | Map host |
 | [dsh-arr](https://github.com/openfilebot/dsh-arr) | TypeScript | [Prowlarr release handoff](agent-host.md) |
@@ -40,6 +40,6 @@ Public repositories under openfilebot as of 2026-12-31. A linked path means that
 | [vetkd_py](https://github.com/openfilebot/vetkd_py) | Rust | Pending |
 | [web3-desktop](https://github.com/openfilebot/web3-desktop) | TypeScript | [Bridge host and media integration](web-apps.md) |
 | [webos-openfilebot](https://github.com/openfilebot/webos-openfilebot) | Dart | [Native playback and packaging](tv-playback.md) |
-| [xmtp-bridge](https://github.com/openfilebot/xmtp-bridge) | Rust | Pending |
+| [xmtp-bridge](https://github.com/openfilebot/xmtp-bridge) | Rust | [Messaging relay and routing](services.md#message-relay) |
 
-Checkpoint: 25 repositories traced, 1 map host, 9 pending. Next: inspect the public messaging and indexing services and confirm their callers. Still open: Android cache resolution, CLI draft propagation through upload and sync, host wallet and publishing plugins, remaining dsh-arr tools and Rust CLI.
+Checkpoint: 27 repositories traced, 1 map host, 7 pending. Next: inspect ic-kotlin and vetkd_py and verify the actual package boundaries in their consumers. Still open: Android cache resolution, CLI draft propagation through upload and sync, host wallet and publishing plugins, remaining dsh-arr tools and Rust CLI.

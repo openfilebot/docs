@@ -25,6 +25,8 @@ For the other five [desktop clients](desktop-clients.md), compare local bridge a
 
 For agent testing, [trace a music evaluation](evaluation.md) to see which pieces come from the host and which use fixtures. For laptop playback, [compare Googlebook and Quest](googlebook.md) at the source and library boundaries.
 
+For background services, [follow a message or an index update](services.md). The XMTP relay preserves conversation routing; the Arkiv indexer preserves block progress. Neither is a prerequisite of the other in the inspected paths.
+
 For change impact, use the [dependency index](dependencies.md). For scope and remaining work, use the [repository inventory](inventory.md).
 
 These are static implementation views, not a claim that every plugin is deployed. Arrows name calls or data movement. Dotted arrows indicate optional paths. Each step down narrows the scope; a repository is not necessarily a process.
