@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Scene from './Scene.tsx'
+import MonthlyActivity from '../MonthlyActivity.tsx'
 import { buildLiveGateBodies, type LiveGate, axisLabel, type Axis, type Body } from '../../../lib/atlas.ts'
 import type { AgentRecord, DaoStorageRecord, GatePayerRecord } from '../../../lib/attribution.ts'
 import { pulseAll, pendingPulses, type ChainPulse } from '../../../lib/live.ts'
@@ -742,6 +743,7 @@ export default function Atlas({
           </span>
         </div>
 
+        <MonthlyActivity compact />
         <div className="atlas-telemetry-state">
           <span className="label">Rabdi mainnet target · {countdown}</span>
           <span className={`pip ${answering === 0 ? 'pip-idle' : ''}`} aria-hidden="true" />

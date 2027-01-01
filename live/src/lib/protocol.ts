@@ -363,6 +363,8 @@ export const CANDID_METHODS: readonly ContractMethod[] = [
   { name: 'warmupVetKDPublicKey', kind: 'update', note: 'Populates the v1 cache' },
   { name: 'warmupVetKDPublicKeyV3', kind: 'update', note: 'Populates the v3 cache' },
   { name: 'getCurrentEpoch', kind: 'query', note: 'floor(unix / 2_592_000)' },
+  { name: 'getMonthlyActiveUsers', kind: 'query', note: 'Estimated active wallets this epoch' },
+  { name: 'getMonthlyActiveUsersByEpoch', kind: 'query', note: 'Estimated active wallets for a given epoch' },
   { name: 'evictExpiredApprovals', kind: 'update', note: 'Controller-only janitor' },
 ] as const
 

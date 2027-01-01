@@ -5,7 +5,9 @@ part: Encryption & Access
 order: 3
 ---
 
-Decryption key derivation and token-gate checks run inside canister `3gzy3-kaaaa-aaaan-q6y6q-cai` on DFINITY Internet Computer (ICP) mainnet. Written in Motoko, it has a deliberately minimal surface area: **ten Candid methods, zero UI, and zero file storage**.
+import MonthlyActivity from '../../components/react/MonthlyActivity.tsx'
+
+Decryption key derivation and token-gate checks run inside canister `3gzy3-kaaaa-aaaan-q6y6q-cai` on DFINITY Internet Computer (ICP) mainnet. The Motoko canister serves no UI and stores no files.
 
 ## What the canister owns (and refuses to own)
 
@@ -29,6 +31,18 @@ Any request naming an unsupported chain is rejected immediately before making an
 ## 30-day approval cache
 
 Once a wallet proves it holds at least `threshold` of `token` on `chain` during epoch `E`, the canister caches `(chain, token, threshold, epoch, wallet)`. Subsequent opens during that same 30-day epoch skip the external EVM RPC call and derive keys immediately in ~200ms. When the epoch rolls over, old approvals automatically become invalid.
+
+## Monthly active users
+
+<MonthlyActivity client:load />
+
+The Network page reports **estimated distinct verified EVM wallets** across Haven, not people, page views, or members of one community. A successful key derivation (including free access) or holding attestation counts as activity. Repeat activity by the same wallet counts once per epoch.
+
+Each epoch lasts 30 days, starting from Unix time zero. The current figure covers the epoch so far, not a rolling month. The previous figure covers a completed epoch. The counter uses HyperLogLog with HIP estimation (about 1.3% standard error) without keeping a list of wallet addresses.
+
+The browser refreshes the current estimate once a minute and retrieves the last 12 completed epochs directly from ICP. It caches completed counts in local IndexedDB, not a central database. Clearing site data simply makes the browser fetch them again.
+
+**Unavailable** means the query did not return a result, including before the upgrade. **0** means no activity was recorded for that epoch. Epochs before tracking began have no backfilled data.
 
 ## Client SDKs
 

@@ -479,6 +479,20 @@
 }
 
 /* ── Telemetry strip (bottom) ────────────────────────────────────────────── */
+.atlas-mau {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+  max-width: 100%;
+  color: var(--fg);
+}
+
+.atlas-mau:is(:hover, :focus-visible) {
+  text-decoration: underline;
+}
+
 .atlas-telemetry {
   position: absolute;
   z-index: 20;
@@ -488,7 +502,8 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: var(--spacing-gutter);
+  flex-wrap: wrap;
+  gap: 0.3rem var(--spacing-gutter);
   padding: 0.4rem var(--spacing-gutter);
   border-bottom: none;
   border-left: none;

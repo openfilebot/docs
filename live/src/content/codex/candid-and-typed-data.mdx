@@ -1,6 +1,6 @@
 ---
 title: API & EIP-712 reference
-summary: Complete Candid interface for the DFINITY ICP VetKD canister and EIP-712 typed structs signed by wallets.
+summary: Selected Candid methods for the DFINITY ICP VetKD canister and EIP-712 typed structs signed by wallets.
 part: Clients & Reference
 order: 2
 ---
@@ -9,7 +9,7 @@ If you are building a custom viewer, bot plugin, or DataDAO integration on top o
 
 ## ICP VetKD Candid interface
 
-Canister `3gzy3-kaaaa-aaaan-q6y6q-cai` on ICP mainnet exposes ten methods:
+Selected methods on ICP mainnet canister `3gzy3-kaaaa-aaaan-q6y6q-cai`, including the usage queries added by the telemetry upgrade:
 
 ```candid
 service : {
@@ -22,11 +22,13 @@ service : {
   warmupVetKDPublicKey        : () -> ();
   warmupVetKDPublicKeyV3      : () -> ();
   getCurrentEpoch             : () -> (nat) query;
+  getMonthlyActiveUsers       : () -> (nat) query;
+  getMonthlyActiveUsersByEpoch : (nat) -> (nat) query;
   evictExpiredApprovals       : () -> ();
 }
 ```
 
-- **Query calls** (`getVetKDPublicKey*`, `getCurrentEpoch`) are read-only and return in ~200ms.
+- **Usage queries** return the [estimated active wallet count](/docs/codex/haven-aol/#monthly-active-users) for the current epoch or a supplied epoch number. Both are public, read-only calls. A missing record returns zero.
 - **Update calls** (`requestDecryptionKeyV3`, `batchRequestDecryptionKeyV3`) verify the caller's EIP-712 signature, check token holdings if not already cached for the current 30-day epoch, and return the transport-encrypted VetKD key. Up to 20 CIDs can be unlocked in a single batch call.
 
 ## EIP-712 typed data (`GateRequestV3`)
